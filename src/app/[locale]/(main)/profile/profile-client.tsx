@@ -260,8 +260,13 @@ export function MyProfileClient() {
               <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-accent-500 text-white">
                 <User className="h-[17px] w-[17px]" />
               </span>
-              <span className="flex-1 text-body text-brand-900">{t('details.email')}</span>
-              <span className="max-w-[55%] truncate text-body text-slate-500">{user.email}</span>
+              {/* Telegram orqali ochilgan hisobda email yo'q — o'rniga Telegram */}
+              <span className="flex-1 text-body text-brand-900">
+                {user.email ? t('details.email') : 'Telegram'}
+              </span>
+              <span translate="no" className="max-w-[55%] truncate text-body text-slate-500">
+                {user.email ?? (user.telegramUsername ? `@${user.telegramUsername}` : '—')}
+              </span>
             </div>
           </div>
         </section>

@@ -19,6 +19,7 @@ import { Select } from '@/components/ui/select';
 import { PasswordField, PASSWORD_RULES, type PasswordRuleId } from '@/components/ui/password-field';
 import { AuthMobileLogo } from '@/components/auth/auth-shell';
 import { AuthedRedirect } from '@/components/auth/authed-redirect';
+import { AuthMethodDivider, TelegramSignIn } from '@/components/auth/telegram-sign-in';
 import { UZ_REGIONS, SCHOOL_GRADES, UNIVERSITY_COURSES } from '@/lib/constants';
 import toast from 'react-hot-toast';
 
@@ -277,7 +278,7 @@ function UniversityForm() {
 }
 
 /* ── Page ────────────────────────────────────────────────────── */
-export function RegisterClient() {
+export function RegisterClient({ telegramEnabled = false }: { telegramEnabled?: boolean }) {
   const t = useTranslations('auth.register');
   const tc = useTranslations('common');
   // Tur tanlash o'chirilganda hamma to'g'ridan-to'g'ri standart formaga tushadi.
@@ -339,6 +340,13 @@ export function RegisterClient() {
             </div>
           )}
 
+          {/* Telegram bilan ro'yxatdan o'tish — email/parol/tasdiqlash xatisiz */}
+          {telegramEnabled && userType === 'general' && (
+            <>
+              <TelegramSignIn intent="register" />
+              <AuthMethodDivider />
+            </>
+          )}
           {userType === 'general' && <GeneralForm key="general" />}
           {userType === 'school' && <SchoolForm key="school" />}
           {userType === 'university' && <UniversityForm key="university" />}

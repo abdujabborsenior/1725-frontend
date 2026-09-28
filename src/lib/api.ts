@@ -51,6 +51,12 @@ import type {
   StartupSort,
   StartupStatus,
   StartupVisibility,
+  TelegramAuthConfig,
+  TelegramAuthenticated,
+  TelegramLinked,
+  TelegramSession,
+  TelegramSessionStatus,
+  TelegramUnlinked,
   TokenRefreshResponse,
   UploadResult,
   User,
@@ -144,6 +150,10 @@ function forceLogout() {
   window.location.replace(loginPath);
 }
 
+/** Telegram orqali kirishning mehmon qadamlari (token talab qilmaydi). */
+const TELEGRAM_PUBLIC_AUTH =
+  /\/auth\/telegram\/(start|status|verify|register|link-existing)(\?|$)/;
+
 let refreshPromise: Promise<string> | null = null;
 
 async function refreshAccessToken(): Promise<string> {
@@ -174,7 +184,13 @@ api.interceptors.response.use(
     const isAuthRoute =
       url.includes('/auth/login') ||
       url.includes('/auth/refresh') ||
-      url.includes('/auth/register');
+      url.includes('/auth/register') ||
+      // Telegram orqali kirishning OMMAVIY qadamlari: 401 bu yerda "noto'g'ri
+      // parol" (link-existing) — sessiya o'ldi degani EMAS; aks holda
+      // foydalanuvchi oqim o'rtasida /login ga otilib ketardi. `link/*`
+      // (kirgan foydalanuvchi) bu ro'yxatga KIRMAYDI — u odatdagidek
+      // tokenni jimgina yangilaydi.
+      TELEGRAM_PUBLIC_AUTH.test(url);
     // Ilova yuklanishidagi profil yangilash (best-effort) — muvaffaqiyatsiz
     // bo'lsa ham majburiy chiqarish/reload qilinmaydi (loop oldini olish).
     const isSilent = url.includes('/users/me');
@@ -300,6 +316,47 @@ export const authApi = {
     api.post('/auth/logout', { refreshToken }),
   deleteAccount: () => unwrap<{ message: string }>(api.delete('/auth/me')),
 };
+
+/**
+ * Telegram orqali kirish (bot + 6 xonali kod). Seans id so'rov TANASIDA
+ * yuboriladi — URL/loglarga tushmasin.
+ */
+export const telegramAuthApi = {
+  config: () => unwrap<TelegramAuthConfig>(api.get('/auth/telegram/config')),
+
+  // Mehmon oqimi: kirish yoki yangi hisob
+  start: () => unwrap<TelegramSession>(api.post('/auth/telegram/start')),
+  status: (sessionId: string) =>
+    unwrap<TelegramSessionStatus>(api.post('/auth/telegram/status', { sessionId })),
+  verify: (sessionId: string, code: string) =>
+    unwrap<TelegramAuthenticated | TelegramUnlinked>(
+      api.post('/auth/telegram/verify', { sessionId, code }),
+    ),
+  register: (sessionId: string) =>
+    unwrap<TelegramAuthenticated>(api.post('/auth/telegram/register', { sessionId })),
+  linkExisting: (sessionId: string, email: string, password: string) =>
+    unwrap<TelegramAuthenticated>(
+      api.post('/auth/telegram/link-existing', { sessionId, email, password }),
+    ),
+
+  // Kirgan foydalanuvchi: Sozlamalar → Telegram
+  linkStart: () => unwrap<TelegramSession>(api.post('/auth/telegram/link/start')),
+  linkConfirm: (sessionId: string, code: string) =>
+    unwrap<TelegramLinked>(api.post('/auth/telegram/link/confirm', { sessionId, code })),
+  unlink: () => unwrap<{ message: string }>(api.delete('/auth/telegram/link')),
+};
+
+/** Backend xato kodi (`error.code`) — oqim holatini tanlash uchun. */
+export function getErrorCode(err: unknown): string | null {
+  const body = (err as AxiosError<ApiErrorBody>)?.response?.data;
+  return body?.error?.code ?? null;
+}
+
+/** Backend xato tafsiloti (`error.details`) — masalan qolgan urinishlar. */
+export function getErrorDetails<T>(err: unknown): T | null {
+  const body = (err as AxiosError<ApiErrorBody>)?.response?.data;
+  return (body?.error?.details as T | undefined) ?? null;
+}
 
 /* ── Problems ─────────────────────────────────────────────────── */
 export const problemsApi = {

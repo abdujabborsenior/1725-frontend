@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordField, isPasswordValid } from '@/components/ui/password-field';
 import { Select } from '@/components/ui/select';
 import { DevicePermissions } from '@/components/settings/device-permissions';
+import { TelegramConnection } from '@/components/settings/telegram-connection';
 import { LanguageList } from '@/components/i18n/language-switcher';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -357,7 +358,9 @@ export function SettingsClient() {
         </Button>
       </div>
 
-      {/* Email (read-only) */}
+      {/* Email (read-only). Telegram orqali ochilgan hisobda email yo'q —
+          karta ko'rsatilmaydi (bo'sh qator "nega yo'q?" savolini tug'dirardi). */}
+      {me.email && (
       <div className="rounded-ios-2xl bg-white p-5 sm:p-6">
         <h2 className="mb-3 text-title-3 font-semibold text-brand-900">{t('email.title')}</h2>
         {/* Uzun email tor ekranda qatorni kengaytirib yubormasin:
@@ -372,8 +375,14 @@ export function SettingsClient() {
         </div>
         <p className="mt-1 text-footnote text-slate-500">{t('email.readonly')}</p>
       </div>
+      )}
 
-      {/* Password */}
+      {/* Telegram — ulash / uzish (parolsiz kirish kanali) */}
+      <TelegramConnection me={me} />
+
+      {/* Parol — faqat email bilan kiriladigan hisobda (invariant: email ⇔ parol).
+          Telegram orqali ochilgan hisob parol bilan kira olmaydi. */}
+      {me.email && (
       <div className="space-y-5 rounded-ios-2xl bg-white p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-title-3 font-semibold text-brand-900">
           <KeyRound className="h-4 w-4" /> {t('password.title')}
@@ -412,6 +421,7 @@ export function SettingsClient() {
           <KeyRound className="h-4 w-4" /> {t('password.submit')}
         </Button>
       </div>
+      )}
 
       {/*
         Til — iOS Sozlamalar naqshi: bo'lim sarlavhasi va inset-grouped

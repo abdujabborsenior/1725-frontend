@@ -36,7 +36,7 @@ export interface ApiEnvelope<T> {
 
 export interface ApiErrorBody {
   success: false;
-  error: { code: string; message: string };
+  error: { code: string; message: string; details?: unknown };
   path: string;
   timestamp: string;
 }
@@ -67,7 +67,11 @@ export interface User {
   id: string;
   username: string | null;
   fullName: string;
-  email: string;
+  /**
+   * `null` — hisob Telegram orqali ochilgan (emailsiz, parolsiz).
+   * Invariant (backend): email bor ⇔ parol bilan kirish mumkin.
+   */
+  email: string | null;
   role: UserRole;
   isEmailVerified: boolean;
   isActive: boolean;
@@ -92,6 +96,9 @@ export interface User {
   grade: number | null;
   university: string | null;
   course: number | null;
+  /** Ulangan Telegram (Sozlamalar → Telegram). `telegramId` ATAYLAB yo'q. */
+  telegramUsername?: string | null;
+  telegramLinkedAt?: string | null;
   createdAt: string;
 }
 
@@ -528,6 +535,46 @@ export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
   user: User;
+  message: string;
+}
+
+/* ── Telegram orqali kirish ───────────────────────────────────── */
+export interface TelegramAuthConfig {
+  enabled: boolean;
+  botUsername: string | null;
+}
+
+export interface TelegramSession {
+  sessionId: string;
+  /** `https://t.me/<bot>?start=l_<token>` */
+  deepLink: string;
+  botUsername: string;
+  expiresAt: string;
+  codeTtlSeconds: number;
+}
+
+export type TelegramSessionState = 'pending' | 'code_sent' | 'verified' | 'expired';
+
+export interface TelegramSessionStatus {
+  state: TelegramSessionState;
+  telegram: { username: string | null; firstName: string | null } | null;
+  codeExpiresAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface TelegramAuthenticated extends LoginResponse {
+  status: 'authenticated';
+  isNewUser: boolean;
+}
+
+export interface TelegramUnlinked {
+  status: 'unlinked';
+  telegram: { firstName: string; lastName: string | null; username: string | null };
+}
+
+export interface TelegramLinked {
+  telegramUsername: string | null;
+  telegramLinkedAt: string;
   message: string;
 }
 

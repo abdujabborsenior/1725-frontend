@@ -16,6 +16,7 @@ import { AuthCard } from '@/components/auth/auth-shell';
 import { consumeNext } from '@/components/auth/next-capture';
 import { navigateAfterAuthChange } from '@/lib/auth-navigation';
 import { AuthedRedirect } from '@/components/auth/authed-redirect';
+import { AuthMethodDivider, TelegramSignIn } from '@/components/auth/telegram-sign-in';
 import toast from 'react-hot-toast';
 
 /**
@@ -29,7 +30,7 @@ function isUnverifiedEmailError(msg: string): boolean {
   return lower.includes('tasdiql') || lower.includes('verif') || lower.includes('подтвер');
 }
 
-export function LoginClient() {
+export function LoginClient({ telegramEnabled = false }: { telegramEnabled?: boolean }) {
   const t = useTranslations('auth');
   const router = useRouter();
   const { setAuth, setPendingEmail } = useAuthStore();
@@ -80,6 +81,13 @@ export function LoginClient() {
     >
       {/* Allaqachon kirgan foydalanuvchi formani ko'rmaydi — maqsadiga qaytadi */}
       <AuthedRedirect />
+      {/* Telegram — eng tez yo'l (parolsiz), shuning uchun formadan OLDIN */}
+      {telegramEnabled && (
+        <>
+          <TelegramSignIn intent="login" />
+          <AuthMethodDivider />
+        </>
+      )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <Input
               label={t('fields.email')}

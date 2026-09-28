@@ -48,7 +48,7 @@ export const SCOPES = {
   cards: ['startupCard', 'engagement', 'coverMedia', 'rating', 'problemLike'],
 
   // Guruh qobiqlari
-  auth: ['auth', 'regions'],
+  auth: ['auth', 'regions', 'telegramAuth'],
   chat: ['chat'],
   ai: ['ai'],
 
@@ -68,7 +68,7 @@ export const SCOPES = {
   notificationsPage: ['notificationsPage'],
   profile: ['profile', 'regions'],
   publicProfile: ['publicProfile', 'regions'],
-  settings: ['settings', 'regions'],
+  settings: ['settings', 'regions', 'telegramAuth'],
   investor: ['investor', 'investorForm', 'regions', 'venture'],
   dealflow: ['dealflow', 'matchCard', 'introDialog', 'regions', 'venture'],
   investorRequests: ['investorRequests', 'venture'],

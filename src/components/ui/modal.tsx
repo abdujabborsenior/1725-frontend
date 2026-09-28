@@ -12,6 +12,13 @@ interface ModalProps {
   title?: string;
   children: React.ReactNode;
   className?: string;
+  /**
+   * Sarlavhasiz modal uchun burchakdagi yopish (×) tugmasi — kontent o'z
+   * sarlavhasini o'zi chizganda (masalan Telegram kirish oqimi).
+   */
+  closeButton?: boolean;
+  /** Sarlavhasiz modal nomi — ekran o'quvchi dialogni shu nom bilan e'lon qiladi */
+  ariaLabel?: string;
 }
 
 /**
@@ -21,7 +28,15 @@ interface ModalProps {
  *  · Desktop — markazlashgan dialog (iOS alert kirish egri chizig'i bilan).
  * Props API o'zgarmadi — barcha mavjud chaqiruvlar shundayligicha ishlaydi.
  */
-export function Modal({ open, onClose, title, children, className }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  className,
+  closeButton,
+  ariaLabel,
+}: ModalProps) {
   const t = useTranslations('common');
   // Portal faqat brauzerda — SSR paytida document mavjud emas.
   const [mounted, setMounted] = useState(false);
@@ -82,7 +97,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={title ?? ariaLabel}
         className={cn(
           'relative w-full bg-white shadow-modal',
           'max-h-[92dvh] overflow-y-auto overscroll-contain',
@@ -118,6 +133,17 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             </button>
           </div>
         ) : null}
+
+        {!title && closeButton && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('close')}
+            className="tappable absolute end-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-fill-tertiary text-slate-500 hover:bg-accent-50 hover:text-accent-700"
+          >
+            <X className="h-4 w-4" strokeWidth={2.5} />
+          </button>
+        )}
 
         <div className={cn('px-5 pb-5', title ? 'pt-1' : 'pt-5')}>{children}</div>
       </div>

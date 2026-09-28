@@ -8,9 +8,20 @@ interface OtpInputProps {
   onChange: (value: string) => void;
   length?: number;
   error?: boolean;
+  /** Ekran o'quvchi uchun guruh nomi ("6 xonali kod") */
+  ariaLabel?: string;
+  /** Birinchi katak ochilganda fokus olsinmi */
+  autoFocus?: boolean;
 }
 
-export function OtpInput({ value, onChange, length = 6, error }: OtpInputProps) {
+export function OtpInput({
+  value,
+  onChange,
+  length = 6,
+  error,
+  ariaLabel,
+  autoFocus,
+}: OtpInputProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
   const digits = value.split('').concat(Array(length).fill('')).slice(0, length);
@@ -39,14 +50,27 @@ export function OtpInput({ value, onChange, length = 6, error }: OtpInputProps) 
     refs.current[focusIdx]?.focus();
   }
 
+  // Kataklar SUYUQ: tor ekranda (360px sheet ichida ~320px) 6×48+5×12=348px
+  // sig'masdi — endi har katak teng ulush oladi, lekin 48px dan oshmaydi.
   return (
-    <div className="flex items-center gap-3">
+    // Kod raqamlari HAR DOIM chapdan o'ngga (RTL maketda ham) — bot xabaridagi
+    // va SMS'dagi kod shunday o'qiladi; aks holda arabcha interfeysda kiritilgan
+    // raqamlar teskari tartibda ko'rinardi, strelka navigatsiyasi ham teskari.
+    <div
+      dir="ltr"
+      role="group"
+      aria-label={ariaLabel}
+      className="flex w-full max-w-[22rem] items-center justify-center gap-2 sm:gap-3"
+    >
       {digits.map((d, i) => (
         <input
           key={i}
           ref={(el) => { refs.current[i] = el; }}
           type="text"
           inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          autoFocus={autoFocus && i === 0}
+          aria-label={`${i + 1}/${length}`}
           maxLength={1}
           value={d}
           onChange={(e) => handleChange(i, e.target.value)}
@@ -55,7 +79,7 @@ export function OtpInput({ value, onChange, length = 6, error }: OtpInputProps) 
           onFocus={(e) => e.target.select()}
           className={cn(
             // iOS kod maydoni — kvadratga yaqin, yumaloq, yirik raqam
-            'h-14 w-12 rounded-ios-md border bg-white text-center text-title-2 font-semibold tabular-nums',
+            'h-14 w-full min-w-0 max-w-12 flex-1 rounded-ios-md border bg-white text-center text-title-2 font-semibold tabular-nums',
             'transition-[border-color,box-shadow,background-color] duration-150 ease-ios focus:outline-none',
             error
               ? 'border-rose-400 text-rose-600 focus:border-rose-500 focus:shadow-[0_0_0_4px_rgba(255,59,48,0.16)]'
