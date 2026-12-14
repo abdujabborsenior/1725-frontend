@@ -24,6 +24,8 @@ const PRIVATE = [
   '/startups/create',
   '/problems/create',
   '/verify-email',
+  // Google oqimidan qaytish sahifasi — bir martalik, indeksga qiymati yo'q
+  '/google',
   '/reset-password',
   '/forgot-password',
 ];

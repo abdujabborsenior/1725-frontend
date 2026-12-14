@@ -3,7 +3,7 @@
 import { useRouter } from '@/i18n/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronLeft, ChevronRight, Save, KeyRound, Spinner, User as UserIcon, AtSign, Check, X, IdCard, Language,
 } from '@/components/icons';
@@ -16,13 +16,16 @@ import { PasswordField, isPasswordValid } from '@/components/ui/password-field';
 import { Select } from '@/components/ui/select';
 import { DevicePermissions } from '@/components/settings/device-permissions';
 import { TelegramConnection } from '@/components/settings/telegram-connection';
+import { GoogleConnection } from '@/components/settings/google-connection';
 import { LanguageList } from '@/components/i18n/language-switcher';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ImageUpload } from '@/components/ui/image-upload';
+import type { User } from '@/types';
 import toast from 'react-hot-toast';
 
 export function SettingsClient() {
+  const qc = useQueryClient();
   const t = useTranslations('settings');
   const tc = useTranslations('common');
   const tr = useTranslations('regions');
@@ -92,6 +95,12 @@ export function SettingsClient() {
   // Password form
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' });
   const [savingPw, setSavingPw] = useState(false);
+  /*
+   * Hisobda parol bormi. ⚠️ `undefined` — ESKI backend (maydonni hali
+   * qaytarmaydi): avvalgi xulq saqlanadi (joriy parol so'raladi), ya'ni
+   * deploy tartibi muhim emas.
+   */
+  const hasPassword = me?.hasPassword !== false;
 
   // Variantlar: qiymat — bazadagi kanonik qiymat, yorliq — joriy tilda
   const regionOptions = useMemo(
@@ -180,11 +189,20 @@ export function SettingsClient() {
     setSavingPw(true);
     try {
       const res = await usersApi.changePassword({
-        currentPassword: pw.currentPassword,
+        // Parol YO'Q bo'lsa «joriy parol» umuman yuborilmaydi (server uni
+        // shu holatda talab ham qilmaydi) — bo'sh satr yubormaymiz.
+        ...(hasPassword ? { currentPassword: pw.currentPassword } : {}),
         newPassword: pw.newPassword,
       });
       toast.success(res.message ?? t('password.changed'));
       setPw({ currentPassword: '', newPassword: '', confirm: '' });
+      // Endi parol bor — forma «o'zgartirish» rejimiga o'tadi (qayta
+      // so'rovsiz: keshdagi `me` joyida yangilanadi).
+      if (!hasPassword) {
+        qc.setQueryData<User>(['me'], (old) =>
+          old ? { ...old, hasPassword: true } : old,
+        );
+      }
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -377,23 +395,36 @@ export function SettingsClient() {
       </div>
       )}
 
-      {/* Telegram — ulash / uzish (parolsiz kirish kanali) */}
+      {/* Tashqi kirish usullari — ulash / uzish (parolsiz kirish kanallari) */}
+      <GoogleConnection me={me} />
       <TelegramConnection me={me} />
 
-      {/* Parol — faqat email bilan kiriladigan hisobda (invariant: email ⇔ parol).
-          Telegram orqali ochilgan hisob parol bilan kira olmaydi. */}
+      {/*
+        Parol — faqat EMAIL bor hisobda (parol bilan kirish email orqali
+        bo'ladi). Ikki holat:
+         · parol BOR → «Parolni o'zgartirish» (joriy parol majburiy);
+         · parol YO'Q (Google orqali ochilgan hisob) → «Parol o'rnatish».
+        ⚠️ Ilgari bu yerda HAR DOIM joriy parol so'ralardi — Google hisobida
+        bu hech qachon o'tmaydigan TUZOQ edi (2026-11-26).
+      */}
       {me.email && (
       <div className="space-y-5 rounded-ios-2xl bg-white p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-title-3 font-semibold text-brand-900">
-          <KeyRound className="h-4 w-4" /> {t('password.title')}
+          <KeyRound className="h-4 w-4" />
+          {hasPassword ? t('password.title') : t('password.setTitle')}
         </h2>
-        <PasswordField
-          label={t('password.current')}
-          placeholder={t('password.currentPlaceholder')}
-          autoComplete="current-password"
-          value={pw.currentPassword}
-          onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))}
-        />
+        {!hasPassword && (
+          <p className="-mt-2 text-footnote text-slate-500">{t('password.setHint')}</p>
+        )}
+        {hasPassword && (
+          <PasswordField
+            label={t('password.current')}
+            placeholder={t('password.currentPlaceholder')}
+            autoComplete="current-password"
+            value={pw.currentPassword}
+            onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))}
+          />
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <PasswordField
             label={t('password.new')}
@@ -415,10 +446,15 @@ export function SettingsClient() {
         <Button
           variant="primary"
           loading={savingPw}
-          disabled={!pw.currentPassword || !isPasswordValid(pw.newPassword) || pw.newPassword !== pw.confirm}
+          disabled={
+            (hasPassword && !pw.currentPassword) ||
+            !isPasswordValid(pw.newPassword) ||
+            pw.newPassword !== pw.confirm
+          }
           onClick={savePassword}
         >
-          <KeyRound className="h-4 w-4" /> {t('password.submit')}
+          <KeyRound className="h-4 w-4" />
+          {hasPassword ? t('password.submit') : t('password.setSubmit')}
         </Button>
       </div>
       )}

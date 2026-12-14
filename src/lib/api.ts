@@ -28,6 +28,9 @@ import type {
   Comment,
   Conversation,
   FounderEntry,
+  GoogleAuthConfig,
+  GoogleAuthenticated,
+  GoogleExchangeResult,
   LeaderboardPeriod,
   LeaderboardResponse,
   LinkMetadata,
@@ -154,6 +157,15 @@ function forceLogout() {
 const TELEGRAM_PUBLIC_AUTH =
   /\/auth\/telegram\/(start|status|verify|register|link-existing)(\?|$)/;
 
+/**
+ * Google orqali kirishning mehmon qadamlari. 401 bu yerda "noto'g'ri parol"
+ * (link-existing) degani — sessiya o'ldi degani EMAS; aks holda foydalanuvchi
+ * oqim o'rtasida /login ga otilib ketardi. `link/*` (kirgan foydalanuvchi)
+ * bu ro'yxatga KIRMAYDI — u odatdagidek tokenni jimgina yangilaydi.
+ */
+const GOOGLE_PUBLIC_AUTH =
+  /\/auth\/google\/(config|exchange|link-existing)(\?|$)/;
+
 let refreshPromise: Promise<string> | null = null;
 
 async function refreshAccessToken(): Promise<string> {
@@ -190,7 +202,8 @@ api.interceptors.response.use(
       // foydalanuvchi oqim o'rtasida /login ga otilib ketardi. `link/*`
       // (kirgan foydalanuvchi) bu ro'yxatga KIRMAYDI — u odatdagidek
       // tokenni jimgina yangilaydi.
-      TELEGRAM_PUBLIC_AUTH.test(url);
+      TELEGRAM_PUBLIC_AUTH.test(url) ||
+      GOOGLE_PUBLIC_AUTH.test(url);
     // Ilova yuklanishidagi profil yangilash (best-effort) — muvaffaqiyatsiz
     // bo'lsa ham majburiy chiqarish/reload qilinmaydi (loop oldini olish).
     const isSilent = url.includes('/users/me');
@@ -344,6 +357,31 @@ export const telegramAuthApi = {
   linkConfirm: (sessionId: string, code: string) =>
     unwrap<TelegramLinked>(api.post('/auth/telegram/link/confirm', { sessionId, code })),
   unlink: () => unwrap<{ message: string }>(api.delete('/auth/telegram/link')),
+};
+
+/**
+ * Google orqali kirish. ⚠️ Oqimning BOSHLANISHI bu yerda emas: tugma
+ * brauzerni `GET {API}/auth/google/start` ga TOP-LEVEL yuboradi (cookie
+ * o'sha so'rovda qo'yiladi — XHR bilan bo'lmaydi). Bu yerda faqat
+ * qaytgandan keyingi qadamlar.
+ */
+export const googleAuthApi = {
+  config: () => unwrap<GoogleAuthConfig>(api.get('/auth/google/config')),
+
+  /** Bir martalik chekni almashtirish (chek TANADA — URL'ga tushmasin). */
+  exchange: (ticket: string) =>
+    unwrap<GoogleExchangeResult>(api.post('/auth/google/exchange', { ticket })),
+
+  /** Mavjud hisob paroli bilan tasdiqlab ulash. */
+  linkExisting: (ticket: string, password: string) =>
+    unwrap<GoogleAuthenticated>(
+      api.post('/auth/google/link-existing', { ticket, password }),
+    ),
+
+  // Kirgan foydalanuvchi: Sozlamalar → Google
+  linkStart: (next?: string) =>
+    unwrap<{ startUrl: string }>(api.post('/auth/google/link/start', { next })),
+  unlink: () => unwrap<{ message: string }>(api.delete('/auth/google/link')),
 };
 
 /** Backend xato kodi (`error.code`) — oqim holatini tanlash uchun. */
@@ -787,7 +825,12 @@ export const usersApi = {
     'fullName' | 'headline' | 'bio' | 'avatarUrl' | 'coverUrl' | 'links'
     | 'age' | 'region' | 'district' | 'school' | 'grade' | 'university' | 'course'
   >>) => unwrap<User>(api.patch('/users/me', data)),
-  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+  /**
+   * Parolni o'zgartirish YOKI o'rnatish. `currentPassword` — IXTIYORIY:
+   * Google/Telegram orqali ochilgan hisobda parol umuman yo'q va server uni
+   * so'ramaydi (parol BOR bo'lsa majburiy, serverda tekshiriladi).
+   */
+  changePassword: (data: { currentPassword?: string; newPassword: string }) =>
     unwrap<{ message: string }>(api.patch('/users/me/change-password', data)),
 
   // ── Social: qidiruv, profil, follow ──

@@ -222,6 +222,26 @@ export function Footer() {
           <div className="space-y-1">
             <p>{t('rights', { year: String(new Date().getFullYear()) })}</p>
             <p>{t('madeFor', { city: t('city') })}</p>
+            {/* Huquqiy hujjatlar — ommaviy sayt uchun odatiy joy (pastki qator).
+                Maxfiylik siyosati havolasi Google OAuth «consent screen» uchun
+                ham talab qilinadi, shuning uchun u doim ko'rinadigan joyda. */}
+            <nav
+              aria-label={t('aria.legal')}
+              className="flex flex-wrap items-center gap-x-5 pt-0.5"
+            >
+              <Link
+                href="/privacy"
+                className="footer-link inline-flex min-h-[40px] items-center font-medium"
+              >
+                {t('links.privacy')}
+              </Link>
+              <Link
+                href="/terms"
+                className="footer-link inline-flex min-h-[40px] items-center font-medium"
+              >
+                {t('links.terms')}
+              </Link>
+            </nav>
           </div>
           {/* Til versiyalari — `hrefLang` havolalar (qidiruv tizimi ham ko'radi) */}
           <FooterLanguages className="sm:justify-end" />

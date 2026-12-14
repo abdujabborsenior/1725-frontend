@@ -63,6 +63,10 @@ const STATIC: Array<[string, number, MetadataRoute.Sitemap[number]['changeFreque
   ['/ai', 0.8, 'weekly'],
   ['/login', 0.3, 'yearly'],
   ['/register', 0.4, 'yearly'],
+  // Huquqiy hujjatlar — kamdan-kam o'zgaradi, lekin indekslanishi kerak
+  // (Google OAuth «consent screen» maxfiylik siyosati havolasini talab qiladi)
+  ['/privacy', 0.3, 'yearly'],
+  ['/terms', 0.3, 'yearly'],
 ];
 
 export default async function sitemap({ id }: { id: number }): Promise<MetadataRoute.Sitemap> {

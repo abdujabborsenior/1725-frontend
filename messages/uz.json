@@ -578,13 +578,16 @@
       "addStartup": "Startap joylash",
       "addProblem": "Muammo qoldirish",
       "register": "Ro'yxatdan o'tish",
-      "login": "Kirish"
+      "login": "Kirish",
+      "privacy": "Maxfiylik siyosati",
+      "terms": "Foydalanish shartlari"
     },
     "contactTitle": "Bog'lanish",
     "aria": {
       "telegram": "Telegram orqali yozish",
       "email": "Email yozish",
-      "phone": "Telefon qilish"
+      "phone": "Telefon qilish",
+      "legal": "Huquqiy hujjatlar"
     },
     "city": "Toshkent, O'zbekiston",
     "trust": {
@@ -603,6 +606,47 @@
     },
     "rights": "© {year} MYMarkaz · Barcha huquqlar himoyalangan",
     "madeFor": "{city} · O'zbekiston yoshlari uchun yaratildi"
+  },
+  "googleAuth": {
+    "button": "Google orqali kirish",
+    "buttonRegister": "Google orqali ro'yxatdan o'tish",
+    "returnTitle": "Google orqali kirish",
+    "returnSubtitle": "Bir lahza — hisobingizni tekshiryapmiz",
+    "working": "Tekshirilmoqda…",
+    "welcome": "Xush kelibsiz, {name}!",
+    "linkTitle": "Hisobingizga ulash",
+    "linkText": "{email} bilan hisob allaqachon bor. Uni Google'ga ulash uchun parolingizni kiriting — keyin ikkala usul bilan ham kirasiz.",
+    "passwordLabel": "Parol",
+    "passwordPlaceholder": "Hisobingiz paroli",
+    "linkSubmit": "Ulash va kirish",
+    "linkHint": "Parol faqat hisob sizniki ekanini tasdiqlash uchun so'raladi",
+    "forgotPassword": "Parolni unutdingizmi?",
+    "backToLogin": "Kirish sahifasiga qaytish",
+    "backToSettings": "Sozlamalarga qaytish",
+    "errors": {
+      "disabled": "Google orqali kirish hozircha mavjud emas.",
+      "expired": "Kirish seansi muddati tugadi. Qaytadan urinib ko'ring.",
+      "cancelled": "Google orqali kirish bekor qilindi.",
+      "upstream": "Google bilan bog'lanib bo'lmadi. Birozdan keyin urinib ko'ring.",
+      "generic": "Nimadir xato ketdi. Qaytadan urinib ko'ring."
+    },
+    "noPassword": {
+      "useGoogle": "Google orqali kirish",
+      "setPassword": "Parol o'rnatish"
+    },
+    "settings": {
+      "linked": "Ulangan",
+      "notLinked": "Ulanmagan",
+      "connect": "Ulash",
+      "disconnect": "Uzish",
+      "hint": "Ulasangiz, saytga bir bosishda — Google hisobingiz bilan kirasiz",
+      "linkedHint": "Saytga Google hisobingiz bilan kirishingiz mumkin",
+      "onlyMethod": "Google — hisobingizga kirishning yagona usuli. Uzishdan oldin parol o'rnating.",
+      "disconnectTitle": "Google'ni uzasizmi?",
+      "disconnectText": "Shundan keyin Google tugmasi bilan kira olmaysiz. Istalgan vaqtda qayta ulashingiz mumkin.",
+      "disconnectAction": "Ha, uzish",
+      "cancel": "Bekor qilish"
+    }
   },
   "groupCard": {
     "members": "{count, plural, other {{n} a'zo}}",
@@ -1231,6 +1275,16 @@
       "descriptionAbout": "{name} MYMarkaz'da: {about}",
       "notFoundTitle": "Foydalanuvchi topilmadi",
       "notFoundDescription": "Bu profil mavjud emas yoki hisob faol emas. MYMarkaz hamjamiyatida boshqa asoschilar va ularning startaplarini kashf eting."
+    },
+    "legal": {
+      "privacy": {
+        "title": "Maxfiylik siyosati",
+        "description": "MYMarkaz qanday ma'lumot yig'adi, nima uchun ishlatadi, kimga uzatadi va uni qanday himoya qiladi — oddiy tilda tushuntirilgan."
+      },
+      "terms": {
+        "title": "Foydalanish shartlari",
+        "description": "MYMarkaz platformasidan foydalanish qoidalari: hisob, kontent, taqiqlar, moderatsiya, javobgarlik va qo'llaniladigan huquq."
+      }
     }
   },
   "nav": {
@@ -1643,7 +1697,11 @@
       "mismatch": "Parollar mos kelmadi",
       "invalid": "Parol talablarga mos emas",
       "submit": "Parolni yangilash",
-      "changed": "Parol o'zgartirildi"
+      "changed": "Parol o'zgartirildi",
+      "setTitle": "Parol o'rnatish",
+      "setSubmit": "Parolni o'rnatish",
+      "setHint": "Hisobingiz Google orqali ochilgan. Parol qo'shsangiz, email va parol bilan ham kira olasiz.",
+      "set": "Parol o'rnatildi"
     },
     "devices": {
       "title": "Qurilma ruxsatlari",
@@ -2085,6 +2143,171 @@
       "accepted": "Qabul qilingan",
       "declined": "Rad etilgan",
       "withdrawn": "Qaytarib olingan"
+    }
+  },
+  "legal": {
+    "eyebrow": "Huquqiy hujjat",
+    "updated": "Oxirgi yangilanish: {date}",
+    "toc": "Mundarija",
+    "contact": {
+      "title": "Savolingiz bormi?",
+      "text": "Ushbu hujjat yuzasidan savol yoki so'rovingiz bo'lsa, biz bilan bog'laning — imkon qadar tez javob beramiz."
+    },
+    "privacy": {
+      "title": "Maxfiylik siyosati",
+      "subtitle": "MYMarkaz qanday ma'lumot yig'adi, nima uchun ishlatadi va uni qanday himoya qiladi.",
+      "intro": "Bu siyosat mymarkaz.uz saytidan va unga bog'liq xizmatlardan foydalanganingizda shaxsiy ma'lumotlaringiz bilan nima bo'lishini tushuntiradi. Platformadan foydalanish orqali siz shu hujjatda yozilgan amaliyotlarga rozilik bildirasiz.",
+      "sections": {
+        "controller": {
+          "h": "Ma'lumotlar egasi va aloqa",
+          "p": "MYMarkaz — startaplar, muammolar va yechimlar platformasi; u O'zbekistonda joylashgan jamoa tomonidan yuritiladi. Shaxsiy ma'lumotlaringizga oid har qanday savol yoki so'rov bo'yicha sahifa oxiridagi kontaktlar orqali murojaat qilishingiz mumkin."
+        },
+        "collected": {
+          "h": "Qanday ma'lumotlarni yig'amiz",
+          "p": "Faqat xizmat ishlashi uchun zarur bo'lgan ma'lumotlarni yig'amiz:",
+          "items": {
+            "account": "Hisob ma'lumotlari — ism, foydalanuvchi nomi, elektron pochta va parolning qaytarib bo'lmaydigan shifrlangan ko'rinishi. Parolning o'zi hech qachon saqlanmaydi.",
+            "profile": "Profil ma'lumotlari — avatar, muqova rasmi, qisqa ma'lumot, hudud va yosh. Bular ixtiyoriy va ularni istalgan vaqtda o'zgartirish yoki o'chirish mumkin.",
+            "content": "Siz joylagan kontent — startaplar, muammolar, yechimlar, izohlar, baholar, ovozlar va yuklangan fayllar.",
+            "messages": "Suhbat xabarlari — ular faqat suhbat ishtirokchilariga ko'rinadi; shikoyat tushgan holatlarda moderatsiya uchun ko'rib chiqilishi mumkin.",
+            "technical": "Texnik ma'lumot — kirish seansi bog'langan qurilma va brauzer yorlig'i hamda IP manzil (xavfsizlik va suiiste'molga qarshi).",
+            "analytics": "Tashriflar statistikasi — qaysi sahifa ochilgani, interfeys tili va taxminiy qurilma turi. Bu yerda IP xom holda saqlanmaydi: u har kuni almashadigan maxfiy qiymat bilan qaytarib bo'lmaydigan xeshga aylantiriladi."
+          }
+        },
+        "purposes": {
+          "h": "Ma'lumotlardan nima uchun foydalanamiz",
+          "p": "Ma'lumotlaringizni hech qachon sotmaymiz va reklama uchun uchinchi tomonlarga bermaymiz. Ularni faqat quyidagi maqsadlarda ishlatamiz:",
+          "items": {
+            "service": "Hisobingizni yaratish va xizmatni ko'rsatish — kontent joylash, qidirish, suhbatlashish, bildirishnomalar.",
+            "security": "Xavfsizlik — ruxsatsiz kirishni aniqlash, spam va suiiste'molning oldini olish, so'rovlar sonini cheklash.",
+            "support": "Murojaatlaringizga javob berish va texnik yordam ko'rsatish.",
+            "improve": "Xizmatni yaxshilash — umumlashtirilgan, shaxsni aniqlab bo'lmaydigan statistika asosida.",
+            "legal": "Qonun talab qilgan hollarda majburiyatlarni bajarish."
+          }
+        },
+        "google": {
+          "h": "Google orqali kirish",
+          "p": "«Google orqali kirish» tugmasini bosganingizda Google bizga faqat ismingizni, elektron pochta manzilingizni, pochta tasdiqlangan-tasdiqlanmaganligini va profil rasmingizni beradi. Biz Google parolingizni ko'rmaymiz hamda Gmail, Drive, Kontaktlar kabi boshqa xizmatlaringizga umuman kira olmaymiz.\n\nMYMarkaz'ning Google API'laridan olingan ma'lumotlardan foydalanishi va ularni uzatishi Google API Services User Data Policy hujjatiga, shu jumladan Limited Use talablariga to'liq rioya qiladi. Bu ma'lumotlar faqat hisobingizni yaratish va unga kirish uchun ishlatiladi; reklama uchun ishlatilmaydi va hech kimga sotilmaydi.\n\nUlanishni istalgan vaqtda Sozlamalar bo'limidan uzishingiz mumkin — shundan keyin Google hisobingiz bilan kirish ishlamaydi, qolgan kirish usullari esa avvalgidek ishlayveradi."
+        },
+        "telegram": {
+          "h": "Telegram orqali kirish",
+          "p": "Telegram bot orqali kirganingizda biz Telegram hisobingizning raqamli identifikatori, foydalanuvchi nomi, ismi va profil rasmini olamiz. Bot sizning boshqa suhbatlaringizni ko'rmaydi va ularga kira olmaydi. Ulanishni Sozlamalar bo'limidan istalgan vaqtda uzish mumkin."
+        },
+        "ai": {
+          "h": "Yechim AI",
+          "p": "Yechim AI'ga yozgan savolingiz (yoki ovozli xabaringizning matni) javob tayyorlash uchun Google Gemini xizmatiga yuboriladi. Ovozli xabarning o'zi faqat matnga o'girish uchun ishlatiladi va saqlanmaydi.\n\nSavol va javoblar suhbatlar tarixingizda saqlanadi — ularni istalgan vaqtda o'chirishingiz mumkin. Umumlashtirilgan ko'rinishda, kim so'ragani ko'rsatilmasdan, ular platformada qanday yechimlar yetishmayotganini tushunish uchun ishlatiladi. AI'ga shaxsiy yoki maxfiy ma'lumot yozmaslikni tavsiya qilamiz."
+        },
+        "cookies": {
+          "h": "Cookie va brauzer xotirasi",
+          "p": "Biz faqat zarur cookie'lardan foydalanamiz: tizimga kirgan holatingizni saqlaydigan seans cookie'si, Google orqali kirish oqimining xavfsizligini ta'minlaydigan bir martalik cookie va tashriflarni takroran sanamaslik uchun tasodifiy identifikator. Reklama yoki kuzatuv (tracking) cookie'lari ishlatilmaydi."
+        },
+        "sharing": {
+          "h": "Ma'lumotlar kimga uzatiladi",
+          "p": "Ma'lumotlaringizni sotmaymiz. Ular faqat xizmatni ko'rsatish uchun zarur bo'lgan hamkorlarga va faqat kerakli hajmda beriladi:",
+          "items": {
+            "cdn": "Bunny.net — yuklangan rasm va fayllarni saqlash hamda yetkazish.",
+            "mail": "Amazon SES — faqat tasdiqlash kodlari bo'lgan elektron xatlarni yuborish.",
+            "google": "Google — «Google orqali kirish» va Yechim AI xizmati.",
+            "telegram": "Telegram — bot orqali kirish kodlarini yetkazish.",
+            "hosting": "Serverlar va ma'lumotlar bazasi joylashgan hosting provayderi.",
+            "law": "Vakolatli davlat organlari — faqat qonunda belgilangan tartibda rasmiy talab bo'lganda."
+          }
+        },
+        "retention": {
+          "h": "Ma'lumotlar qancha saqlanadi",
+          "p": "Hisob ma'lumotlari hisobingiz mavjud bo'lgunicha saqlanadi. Hisobni o'chirganingizda profil ma'lumotlaringiz va shaxsiy xabarlaringiz o'chiriladi. Xavfsizlik loglari cheklangan muddat saqlanadi, umumlashtirilgan statistika esa shaxsingizga bog'lanmagan holda qoladi.\n\nOmmaviy joylagan kontentingiz — startap, muammo, yechim, izoh — boshqa foydalanuvchilarning muhokamasi bilan bog'langan bo'lishi mumkin; shuning uchun uni alohida o'chirish imkoniyati sizda qoladi."
+        },
+        "security": {
+          "h": "Xavfsizlik",
+          "p": "Barcha ma'lumot shifrlangan ulanish (HTTPS) orqali uzatiladi, parollar qaytarib bo'lmaydigan algoritm bilan saqlanadi, kirish urinishlari soni cheklanadi. Shunga qaramay, internetda 100% xavfsizlikni hech bir xizmat kafolatlay olmaydi — hisobingiz uchun kuchli parol qo'ying va uni boshqalarga bermang."
+        },
+        "rights": {
+          "h": "Sizning huquqlaringiz",
+          "p": "Ma'lumotlaringiz ustidan nazorat sizda:",
+          "items": {
+            "access": "Profilingizdagi ma'lumotlarni ko'rish va tahrirlash.",
+            "fix": "Noto'g'ri ma'lumotni tuzatish.",
+            "delete": "Hisobni butunlay o'chirish — Sozlamalar bo'limida, bir necha bosishda.",
+            "unlink": "Google yoki Telegram ulanishini uzish.",
+            "object": "Murojaat qilish — savol yoki e'tirozingiz bo'lsa biz bilan bog'laning, javobni imkon qadar tez beramiz."
+          }
+        },
+        "children": {
+          "h": "Yoshga oid cheklov",
+          "p": "Platforma 13 yoshdan kichik bolalar uchun mo'ljallanmagan. Agar 18 yoshga to'lmagan bo'lsangiz, xizmatdan ota-onangiz yoki qonuniy vakilingiz roziligi bilan foydalaning. 13 yoshdan kichik foydalanuvchining ma'lumoti bizga ma'lum bo'lsa, u o'chiriladi."
+        },
+        "changes": {
+          "h": "Siyosatdagi o'zgarishlar",
+          "p": "Bu hujjat vaqt o'tishi bilan yangilanishi mumkin. Muhim o'zgarish bo'lsa saytda e'lon qilamiz va yuqoridagi «oxirgi yangilanish» sanasini o'zgartiramiz. Xizmatdan foydalanishda davom etish yangilangan shartlarga rozilik hisoblanadi."
+        }
+      }
+    },
+    "terms": {
+      "title": "Foydalanish shartlari",
+      "subtitle": "MYMarkaz platformasidan foydalanish qoidalari — oddiy va tushunarli tilda.",
+      "intro": "Bu shartlar mymarkaz.uz saytidan foydalanishni tartibga soladi. Platformadan foydalanish orqali siz quyidagi qoidalarga rozilik bildirasiz. Agar rozi bo'lmasangiz, iltimos, xizmatdan foydalanmang.",
+      "sections": {
+        "acceptance": {
+          "h": "Shartlarni qabul qilish",
+          "p": "Hisob ochish yoki platformadan foydalanish ushbu shartlarni va Maxfiylik siyosatini qabul qilganingizni bildiradi."
+        },
+        "service": {
+          "h": "Xizmat haqida",
+          "p": "MYMarkaz — startap va g'oyalarni e'lon qilish, muammolarni ko'tarish, ularga yechim taklif qilish, hamjamiyat bilan muloqot qilish va investorlar bilan tanishish uchun platforma. Asosiy imkoniyatlar bepul; ayrim qo'shimcha imkoniyatlar kelajakda pullik bo'lishi mumkin."
+        },
+        "account": {
+          "h": "Hisob",
+          "p": "Hisob ochishda haqiqiy ma'lumot kiritasiz va uning xavfsizligi uchun o'zingiz javobgarsiz. Hisobingiz orqali qilingan har qanday harakat sizniki hisoblanadi. Bir odam ko'p sonli soxta hisob ochmasligi kerak. Hisobingizda shubhali faollik sezsangiz, darhol bizga xabar bering."
+        },
+        "content": {
+          "h": "Sizning kontentingiz",
+          "p": "Siz joylagan matn, rasm va fayllar sizniki bo'lib qoladi. Ularni platformada ko'rsatish, saqlash va tarqatish uchun bizga cheklangan, royaltisiz ruxsat berasiz — bu faqat xizmatning ishlashi uchun kerak.\n\nJoylagan kontentingiz uchun javobgarlik sizda: u sizga tegishli bo'lishi yoki uni joylashga haqqingiz bo'lishi kerak."
+        },
+        "prohibited": {
+          "h": "Taqiqlanadi",
+          "p": "Platformada quyidagilar taqiqlanadi:",
+          "items": {
+            "illegal": "Qonunga zid, firibgarlik yoki aldovga qaratilgan har qanday faoliyat.",
+            "abuse": "Haqorat, tahdid, kamsitish, zo'ravonlikka chaqiriq va boshqalarni ta'qib qilish.",
+            "spam": "Spam, ommaviy keraksiz xabarlar va avtomatik tarqatmalar.",
+            "rights": "Boshqa shaxsning mualliflik huquqi, brendi yoki shaxsiy ma'lumotlarini ruxsatsiz ishlatish.",
+            "security": "Tizimni buzishga urinish, zararli dastur tarqatish, boshqa foydalanuvchi hisobiga kirishga harakat qilish.",
+            "scrape": "Xizmatga ortiqcha yuk beruvchi yoki ma'lumotlarni ommaviy yig'uvchi avtomatik vositalardan ruxsatsiz foydalanish."
+          }
+        },
+        "moderation": {
+          "h": "Moderatsiya va shikoyat",
+          "p": "Har bir kontent yonida shikoyat qilish imkoniyati bor. Qoidabuzarlik aniqlansa, kontentni yashirish yoki o'chirish, hisobni cheklash yoxud bloklash huquqini saqlab qolamiz. Og'ir bo'lmagan holatlarda avval ogohlantirish beriladi."
+        },
+        "ai": {
+          "h": "Yechim AI'dan foydalanish",
+          "p": "Yechim AI javoblari ma'lumot xarakteriga ega va xato bo'lishi mumkin. Ular yuridik, moliyaviy yoki tibbiy maslahat o'rnini bosmaydi — muhim qaror oldidan ma'lumotni mustaqil tekshiring. Xizmatdan suiiste'mol qilinganda (masalan, ortiqcha avtomatik so'rovlar) kirish cheklanishi mumkin."
+        },
+        "payments": {
+          "h": "To'lovlar",
+          "p": "Pullik imkoniyat yoqilgan bo'lsa, narx va shartlar to'lovdan oldin aniq ko'rsatiladi. To'lov milliy to'lov tizimlari orqali amalga oshiriladi; biz karta ma'lumotlaringizni ko'rmaymiz va saqlamaymiz. To'lovni qaytarish masalalari qonunchilik va to'lov tizimi qoidalariga muvofiq hal qilinadi."
+        },
+        "ip": {
+          "h": "Platformaning intellektual mulki",
+          "p": "MYMarkaz nomi, logotipi, dizayni va dasturiy kodi bizga tegishli. Ularni ruxsatsiz nusxalash yoki o'z mahsulotingizda ishlatish mumkin emas."
+        },
+        "liability": {
+          "h": "Javobgarlik chegarasi",
+          "p": "Xizmat «qanday bo'lsa, shundayligicha» taqdim etiladi. Biz uzluksiz ishlashni yoki boshqa foydalanuvchilar joylagan ma'lumotning to'g'riligini kafolatlay olmaymiz. Platformada tanishgan shaxslar bilan tuzilgan kelishuvlar, investitsiya qarorlari va ulardan kelib chiqadigan natijalar uchun javobgarlik tomonlarning o'zida."
+        },
+        "termination": {
+          "h": "Xizmatni to'xtatish",
+          "p": "Hisobingizni istalgan vaqtda o'zingiz o'chirishingiz mumkin. Biz esa shartlar qo'pol buzilgan hollarda hisobni cheklash yoki o'chirish huquqini saqlab qolamiz."
+        },
+        "law": {
+          "h": "Qo'llaniladigan huquq",
+          "p": "Ushbu shartlarga O'zbekiston Respublikasi qonunchiligi qo'llaniladi. Nizolar avvalo muzokara yo'li bilan, kelishuvga erishilmasa O'zbekiston Respublikasi sudlari orqali hal qilinadi."
+        },
+        "changes": {
+          "h": "Shartlardagi o'zgarishlar",
+          "p": "Shartlarni yangilashimiz mumkin. Yangilangan matn shu sahifada e'lon qilinadi va yuqorida oxirgi yangilanish sanasi ko'rsatiladi. Xizmatdan foydalanishda davom etish yangi shartlarga rozilik hisoblanadi."
+        }
+      }
     }
   }
 }

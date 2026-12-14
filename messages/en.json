@@ -578,13 +578,16 @@
       "addStartup": "Add a startup",
       "addProblem": "Share a problem",
       "register": "Sign up",
-      "login": "Sign in"
+      "login": "Sign in",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
     },
     "contactTitle": "Contact",
     "aria": {
       "telegram": "Message us on Telegram",
       "email": "Send us an email",
-      "phone": "Call us"
+      "phone": "Call us",
+      "legal": "Legal"
     },
     "city": "Tashkent, Uzbekistan",
     "trust": {
@@ -603,6 +606,47 @@
     },
     "rights": "© {year} MYMarkaz · All rights reserved",
     "madeFor": "{city} · Made for the youth of Uzbekistan"
+  },
+  "googleAuth": {
+    "button": "Continue with Google",
+    "buttonRegister": "Sign up with Google",
+    "returnTitle": "Signing in with Google",
+    "returnSubtitle": "One moment — we’re checking your account",
+    "working": "Checking…",
+    "welcome": "Welcome, {name}!",
+    "linkTitle": "Link to your account",
+    "linkText": "An account with {email} already exists. Enter your password to link it with Google — after that both ways will work.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Your account password",
+    "linkSubmit": "Link and sign in",
+    "linkHint": "The password is only used to confirm the account is yours",
+    "forgotPassword": "Forgot your password?",
+    "backToLogin": "Back to sign in",
+    "backToSettings": "Back to settings",
+    "errors": {
+      "disabled": "Signing in with Google is not available yet.",
+      "expired": "The sign-in session has expired. Please try again.",
+      "cancelled": "Google sign-in was cancelled.",
+      "upstream": "Could not reach Google. Please try again in a moment.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "noPassword": {
+      "useGoogle": "Continue with Google",
+      "setPassword": "Set a password"
+    },
+    "settings": {
+      "linked": "Connected",
+      "notLinked": "Not connected",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "hint": "Once connected, you can sign in with a single tap using your Google account",
+      "linkedHint": "You can sign in to the site with your Google account",
+      "onlyMethod": "Google is the only way to sign in to your account. Set a password first.",
+      "disconnectTitle": "Disconnect Google?",
+      "disconnectText": "After this, the Google button will no longer sign you in. You can reconnect at any time.",
+      "disconnectAction": "Yes, disconnect",
+      "cancel": "Cancel"
+    }
   },
   "groupCard": {
     "members": "{count, plural, one {{n} member} other {{n} members}}",
@@ -1231,6 +1275,16 @@
       "descriptionAbout": "{name} on MYMarkaz: {about}",
       "notFoundTitle": "User not found",
       "notFoundDescription": "This profile doesn’t exist or the account is inactive. Discover other founders and their startups in the MYMarkaz community."
+    },
+    "legal": {
+      "privacy": {
+        "title": "Privacy Policy",
+        "description": "What data MYMarkaz collects, why it is needed, who it is shared with and how it is protected — explained in plain language."
+      },
+      "terms": {
+        "title": "Terms of Service",
+        "description": "The rules for using MYMarkaz: accounts, content, prohibited conduct, moderation, liability and governing law."
+      }
     }
   },
   "nav": {
@@ -1643,7 +1697,11 @@
       "mismatch": "Passwords don’t match",
       "invalid": "The password doesn’t meet the requirements",
       "submit": "Update password",
-      "changed": "Password changed"
+      "changed": "Password changed",
+      "setTitle": "Set a password",
+      "setSubmit": "Set password",
+      "setHint": "Your account was created with Google. Add a password and you’ll also be able to sign in with your email.",
+      "set": "Password set"
     },
     "devices": {
       "title": "Device permissions",
@@ -2085,6 +2143,171 @@
       "accepted": "Accepted",
       "declined": "Declined",
       "withdrawn": "Withdrawn"
+    }
+  },
+  "legal": {
+    "eyebrow": "Legal document",
+    "updated": "Last updated: {date}",
+    "toc": "Contents",
+    "contact": {
+      "title": "Any questions?",
+      "text": "If you have a question or request about this document, get in touch — we reply as quickly as we can."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "subtitle": "What data MYMarkaz collects, why it is needed and how we protect it.",
+      "intro": "This policy explains what happens to your personal data when you use mymarkaz.uz and its related services. By using the platform you agree to the practices described here.",
+      "sections": {
+        "controller": {
+          "h": "Who processes your data and how to reach us",
+          "p": "MYMarkaz is a platform for startups, problems and solutions, run by a team based in Uzbekistan. For any question or request about your personal data, contact us using the details at the end of this page."
+        },
+        "collected": {
+          "h": "What data we collect",
+          "p": "We collect only what the service needs in order to work:",
+          "items": {
+            "account": "Account data — name, username, email address and an irreversible encrypted form of your password. The password itself is never stored.",
+            "profile": "Profile data — avatar, cover image, short bio, region and age. These are optional and you can change or remove them at any time.",
+            "content": "Content you publish — startups, problems, solutions, comments, ratings, votes and uploaded files.",
+            "messages": "Chat messages — visible only to the people in the conversation; they may be reviewed for moderation if a report is filed.",
+            "technical": "Technical data — the device and browser label attached to your sign-in session, and your IP address (security and abuse prevention).",
+            "analytics": "Visit statistics — which page was opened, the interface language and a rough device type. IP addresses are not stored in raw form here: they are turned into an irreversible hash using a secret that changes every day."
+          }
+        },
+        "purposes": {
+          "h": "Why we use your data",
+          "p": "We never sell your data and never pass it to third parties for advertising. We use it only for the following:",
+          "items": {
+            "service": "Creating your account and running the service — publishing content, search, messaging, notifications.",
+            "security": "Security — detecting unauthorised access, preventing spam and abuse, limiting request rates.",
+            "support": "Answering your enquiries and providing technical support.",
+            "improve": "Improving the service, based on aggregated statistics that cannot identify you.",
+            "legal": "Meeting obligations where the law requires it."
+          }
+        },
+        "google": {
+          "h": "Sign in with Google",
+          "p": "When you press «Sign in with Google», Google gives us only your name, email address, whether that email is verified, and your profile picture. We never see your Google password and have no access to your other Google services such as Gmail, Drive or Contacts.\n\nMYMarkaz's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. This information is used solely to create and sign you into your account; it is never used for advertising and never sold.\n\nYou can disconnect Google at any time in Settings — after that, signing in with Google stops working while your other sign-in methods keep working as before."
+        },
+        "telegram": {
+          "h": "Sign in with Telegram",
+          "p": "When you sign in through our Telegram bot we receive the numeric identifier of your Telegram account, your username, name and profile photo. The bot cannot see or access your other Telegram chats. You can disconnect it at any time in Settings."
+        },
+        "ai": {
+          "h": "Yechim AI",
+          "p": "The question you write to Yechim AI (or the text of your voice message) is sent to Google Gemini so that an answer can be prepared. The voice recording itself is used only for transcription and is not stored.\n\nQuestions and answers are kept in your conversation history and you can delete them at any time. In aggregated form, with no indication of who asked, they help us understand which solutions are missing from the platform. We recommend not writing personal or confidential information to the AI."
+        },
+        "cookies": {
+          "h": "Cookies and browser storage",
+          "p": "We use only essential cookies: a session cookie that keeps you signed in, a one-time cookie that secures the Google sign-in flow, and a random identifier so the same visit is not counted twice. We do not use advertising or tracking cookies."
+        },
+        "sharing": {
+          "h": "Who we share data with",
+          "p": "We do not sell your data. It is shared only with the partners the service depends on, and only to the extent needed:",
+          "items": {
+            "cdn": "Bunny.net — storing and delivering uploaded images and files.",
+            "mail": "Amazon SES — sending emails that contain verification codes only.",
+            "google": "Google — Sign in with Google and the Yechim AI service.",
+            "telegram": "Telegram — delivering sign-in codes through the bot.",
+            "hosting": "The hosting provider where our servers and database run.",
+            "law": "Authorised state bodies — only upon an official request made in the manner prescribed by law."
+          }
+        },
+        "retention": {
+          "h": "How long we keep data",
+          "p": "Account data is kept for as long as your account exists. When you delete your account, your profile data and private messages are deleted. Security logs are kept for a limited period, and aggregated statistics remain unlinked to your identity.\n\nContent you published publicly — a startup, problem, solution or comment — may be tied to other people's discussion, so deleting it individually remains your choice."
+        },
+        "security": {
+          "h": "Security",
+          "p": "All data travels over an encrypted connection (HTTPS), passwords are stored in an irreversible form and sign-in attempts are rate limited. Even so, no online service can guarantee one hundred per cent security — use a strong password and never share it."
+        },
+        "rights": {
+          "h": "Your rights",
+          "p": "You stay in control of your data:",
+          "items": {
+            "access": "View and edit the data in your profile.",
+            "fix": "Correct information that is wrong.",
+            "delete": "Delete your account entirely — in Settings, in a few taps.",
+            "unlink": "Disconnect your Google or Telegram account.",
+            "object": "Contact us — if you have a question or objection, write to us and we will reply as soon as we can."
+          }
+        },
+        "children": {
+          "h": "Age restriction",
+          "p": "The platform is not intended for children under 13. If you are under 18, use the service with the consent of a parent or legal guardian. If we learn that we hold data about a user under 13, it will be deleted."
+        },
+        "changes": {
+          "h": "Changes to this policy",
+          "p": "This document may be updated over time. We will announce significant changes on the site and update the last-updated date above. Continuing to use the service means you accept the updated terms."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "subtitle": "The rules for using the MYMarkaz platform, in plain language.",
+      "intro": "These terms govern your use of mymarkaz.uz. By using the platform you agree to the rules below. If you do not agree, please do not use the service.",
+      "sections": {
+        "acceptance": {
+          "h": "Accepting these terms",
+          "p": "Creating an account or using the platform means you accept these terms and the Privacy Policy."
+        },
+        "service": {
+          "h": "About the service",
+          "p": "MYMarkaz is a platform for publishing startups and ideas, raising problems, proposing solutions, talking with the community and meeting investors. The core features are free; some additional features may become paid in the future."
+        },
+        "account": {
+          "h": "Your account",
+          "p": "When you register you provide accurate information and you are responsible for keeping your account secure. Anything done through your account is treated as done by you. One person should not create multiple fake accounts. If you notice suspicious activity, tell us immediately."
+        },
+        "content": {
+          "h": "Your content",
+          "p": "The text, images and files you publish remain yours. You grant us a limited, royalty-free permission to display, store and distribute them on the platform — needed only to run the service.\n\nYou are responsible for what you publish: it must be yours, or you must have the right to publish it."
+        },
+        "prohibited": {
+          "h": "What is not allowed",
+          "p": "The following is prohibited on the platform:",
+          "items": {
+            "illegal": "Any unlawful activity, fraud or deception.",
+            "abuse": "Insults, threats, discrimination, incitement to violence and harassment of others.",
+            "spam": "Spam, bulk unwanted messages and automated mailings.",
+            "rights": "Using someone else's copyright, brand or personal data without permission.",
+            "security": "Attempting to break into the system, distributing malware, or trying to access another user's account.",
+            "scrape": "Unauthorised use of automated tools that overload the service or harvest data in bulk."
+          }
+        },
+        "moderation": {
+          "h": "Moderation and reports",
+          "p": "Every piece of content can be reported. Where a violation is found, we reserve the right to hide or remove the content and to restrict or block the account. For minor cases a warning is issued first."
+        },
+        "ai": {
+          "h": "Using Yechim AI",
+          "p": "Yechim AI answers are informational and may be wrong. They are not a substitute for legal, financial or medical advice — verify the information yourself before an important decision. Access may be limited if the service is abused, for example by excessive automated requests."
+        },
+        "payments": {
+          "h": "Payments",
+          "p": "If a paid feature is enabled, the price and terms are shown clearly before payment. Payments are made through national payment systems; we never see or store your card details. Refunds are handled in accordance with the law and the rules of the payment system."
+        },
+        "ip": {
+          "h": "The platform's intellectual property",
+          "p": "The MYMarkaz name, logo, design and source code belong to us. They may not be copied or used in your own product without permission."
+        },
+        "liability": {
+          "h": "Limitation of liability",
+          "p": "The service is provided «as is». We cannot guarantee uninterrupted operation or the accuracy of information published by other users. Responsibility for agreements made with people you meet on the platform, for investment decisions and their outcomes, rests with the parties themselves."
+        },
+        "termination": {
+          "h": "Ending your use",
+          "p": "You may delete your account at any time. We in turn reserve the right to restrict or delete an account in case of serious breach of these terms."
+        },
+        "law": {
+          "h": "Governing law",
+          "p": "These terms are governed by the law of the Republic of Uzbekistan. Disputes are resolved first through negotiation and, failing agreement, in the courts of the Republic of Uzbekistan."
+        },
+        "changes": {
+          "h": "Changes to these terms",
+          "p": "We may update these terms. The updated text is published on this page and the last-updated date is shown above. Continuing to use the service means you accept the new terms."
+        }
+      }
     }
   }
 }

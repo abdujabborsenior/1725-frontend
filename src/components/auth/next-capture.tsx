@@ -35,6 +35,19 @@ export function NextCapture() {
   return null;
 }
 
+/**
+ * Saqlangan maqsadni O'CHIRMASDAN o'qiydi — sahifadan CHIQIB ketadigan
+ * oqimlar uchun (Google: brauzer accounts.google.com ga o'tadi va qaytadi).
+ * U yerda `consumeNext()` ishlatilsa, maqsad oqim boshida yo'qolardi.
+ */
+export function peekNext(): string | null {
+  try {
+    return safeInternalPath(sessionStorage.getItem('sh_next'));
+  } catch {
+    return null;
+  }
+}
+
 /** Saqlangan maqsad manzilini olib (bir martalik) tozalaydi. */
 export function consumeNext(): string | null {
   const next = sessionStorage.getItem('sh_next');

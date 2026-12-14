@@ -20,6 +20,7 @@ import { PasswordField, PASSWORD_RULES, type PasswordRuleId } from '@/components
 import { AuthMobileLogo } from '@/components/auth/auth-shell';
 import { AuthedRedirect } from '@/components/auth/authed-redirect';
 import { AuthMethodDivider, TelegramSignIn } from '@/components/auth/telegram-sign-in';
+import { GoogleSignIn } from '@/components/auth/google-sign-in';
 import { UZ_REGIONS, SCHOOL_GRADES, UNIVERSITY_COURSES } from '@/lib/constants';
 import toast from 'react-hot-toast';
 
@@ -278,7 +279,13 @@ function UniversityForm() {
 }
 
 /* ── Page ────────────────────────────────────────────────────── */
-export function RegisterClient({ telegramEnabled = false }: { telegramEnabled?: boolean }) {
+export function RegisterClient({
+  telegramEnabled = false,
+  googleEnabled = false,
+}: {
+  telegramEnabled?: boolean;
+  googleEnabled?: boolean;
+}) {
   const t = useTranslations('auth.register');
   const tc = useTranslations('common');
   // Tur tanlash o'chirilganda hamma to'g'ridan-to'g'ri standart formaga tushadi.
@@ -340,10 +347,17 @@ export function RegisterClient({ telegramEnabled = false }: { telegramEnabled?: 
             </div>
           )}
 
-          {/* Telegram bilan ro'yxatdan o'tish — email/parol/tasdiqlash xatisiz */}
-          {telegramEnabled && userType === 'general' && (
+          {/*
+            Tashqi usullar — email/parol/tasdiqlash xatisiz. Google birinchi
+            (eng tanish), keyin Telegram; ikkalasi ham o'chiq bo'lsa ajratkich
+            ham chiqmaydi.
+          */}
+          {userType === 'general' && (googleEnabled || telegramEnabled) && (
             <>
-              <TelegramSignIn intent="register" />
+              <div className="space-y-2.5">
+                {googleEnabled && <GoogleSignIn intent="register" />}
+                {telegramEnabled && <TelegramSignIn intent="register" />}
+              </div>
               <AuthMethodDivider />
             </>
           )}

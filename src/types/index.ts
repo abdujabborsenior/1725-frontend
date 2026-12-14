@@ -99,6 +99,15 @@ export interface User {
   /** Ulangan Telegram (Sozlamalar → Telegram). `telegramId` ATAYLAB yo'q. */
   telegramUsername?: string | null;
   telegramLinkedAt?: string | null;
+  /** Ulangan Google (Sozlamalar → Google). `googleId` ATAYLAB yo'q. */
+  googleEmail?: string | null;
+  googleLinkedAt?: string | null;
+  /**
+   * Parol bilan kirish imkoni bormi (`/users/me` da keladi). `false` —
+   * hisob Google/Telegram orqali ochilgan: Sozlamalarda «Parolni
+   * o'zgartirish» emas, «Parol o'rnatish» ko'rsatiladi.
+   */
+  hasPassword?: boolean;
   createdAt: string;
 }
 
@@ -577,6 +586,45 @@ export interface TelegramLinked {
   telegramLinkedAt: string;
   message: string;
 }
+
+/* ── Google orqali kirish ─────────────────────────────────────── */
+export interface GoogleAuthConfig {
+  enabled: boolean;
+}
+
+/** Kirish/ro'yxat/ulash muvaffaqiyatli — tokenlar bilan. */
+export interface GoogleAuthenticated extends LoginResponse {
+  status: 'authenticated';
+  /** Hisob SHU oqimda yaratildimi. */
+  isNewUser: boolean;
+  /** Google mavjud hisobga SHU oqimda ulandimi. */
+  linked: boolean;
+}
+
+/**
+ * Email mos keldi, lekin hisob egaligini PAROL bilan tasdiqlash kerak
+ * (bizda email tasdiqlanmagan — "pre-registration hijack" himoyasi).
+ */
+export interface GoogleLinkRequired {
+  status: 'link_required';
+  email: string;
+  /** Parol qadami uchun bir martalik chek. */
+  ticket: string;
+  message: string;
+}
+
+/** Sozlamalardan ulash tugadi. */
+export interface GoogleLinked {
+  status: 'linked';
+  googleEmail: string;
+  googleLinkedAt: string;
+  message: string;
+}
+
+export type GoogleExchangeResult =
+  | GoogleAuthenticated
+  | GoogleLinkRequired
+  | GoogleLinked;
 
 export interface TokenRefreshResponse {
   accessToken: string;
