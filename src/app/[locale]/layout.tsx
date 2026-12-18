@@ -36,7 +36,13 @@ export async function generateMetadata({
   // 500 bilan yiqilardi — prod'da butun sayt shu sababdan ochilmagan.
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'meta.site' });
-  const verification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+  // Qidiruv tizimlari egalik tasdig'i (ommaviy kod, sir emas). Google DNS
+  // (CNAME) orqali tasdiqlangan; Yandex'ning DNS usuli TXT talab qiladi va
+  // u domen SPF qatoriga tushib qolardi — shuning uchun Yandex META-TEG bilan.
+  // ⚠️ `NEXT_PUBLIC_*` build paytida muhrlanadi: qiymat deploy.yml dagi
+  // repo Variables'dan keladi, server env'idan EMAS.
+  const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+  const yandex = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -65,7 +71,14 @@ export async function generateMetadata({
     // `mobile-web-app-capable`; Next uni o'zi qo'shmaydi. Ikkalasi birga
     // turadi: eski iOS versiyalari hamon apple-variantini o'qiydi.
     other: { 'mobile-web-app-capable': 'yes' },
-    ...(verification ? { verification: { google: verification } } : {}),
+    ...(google || yandex
+      ? {
+          verification: {
+            ...(google ? { google } : {}),
+            ...(yandex ? { yandex } : {}),
+          },
+        }
+      : {}),
   };
 }
 

@@ -60,6 +60,10 @@ jobs:
           # Yoqish: Settings → Variables → NEXT_PUBLIC_BILLING_ENABLED=true
           # (backendда ham BILLING_ENABLED=true bo'lishi shart).
           NEXT_PUBLIC_BILLING_ENABLED: ${{ vars.NEXT_PUBLIC_BILLING_ENABLED }}
+          # Qidiruv tizimi egalik tasdig'i (<meta>) — ixtiyoriy, bo'sh => teg yo'q.
+          # Settings → Variables → NEXT_PUBLIC_YANDEX_VERIFICATION=<Yandex kodi>
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
+          NEXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION }}
         run: npm run build
 
       # Standalone artefakt: server.js + minimal node_modules + static + public.
