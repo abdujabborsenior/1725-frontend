@@ -72,19 +72,21 @@ function entries(
  * deb biladi va saytning `lastmod` iga umuman ishonmay qo'yadi (detal
  * sahifalarining haqiqiy sanasi ham e'tiborsiz qoladi). Manbasi yo'q
  * sahifada `lastmod` ATAYLAB yo'q — taxminiy sanadan yo'qligi yaxshi.
+ *
+ * ⚠️ Faqat INDEKSLANADIGAN sahifalar. Metadata'sida `noindex` bor sahifa
+ * (`/solutions` — shaxsiy "Yechimlarim", `/login`, `/register`) bu yerga
+ * QO'SHILMAYDI: Search Console uni "Submitted URL marked noindex" xatosi
+ * deb ko'rsatadi va sitemap'ga ishonch pasayadi.
  */
 const STATIC: Array<[string, number, ChangeFrequency, Array<keyof SeoFeed>?]> = [
   ['/', 1, 'daily', ['startups', 'problems']],
   ['/startups', 0.9, 'daily', ['startups']],
   ['/problems', 0.9, 'daily', ['problems']],
-  ['/solutions', 0.7, 'daily'],
   ['/leaderboard', 0.7, 'daily'],
   ['/market', 0.7, 'weekly', ['clusters']],
   ['/discover', 0.6, 'weekly'],
   ['/polls', 0.5, 'weekly'],
   ['/ai', 0.8, 'weekly'],
-  ['/login', 0.3, 'yearly'],
-  ['/register', 0.4, 'yearly'],
   // Huquqiy hujjatlar — kamdan-kam o'zgaradi, lekin indekslanishi kerak
   // (Google OAuth «consent screen» maxfiylik siyosati havolasini talab qiladi)
   ['/privacy', 0.3, 'yearly'],
