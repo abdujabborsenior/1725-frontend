@@ -30,9 +30,10 @@ export async function fetchInitial<T>(
  * qo'shib yuboradi, sahifa esa ularni farqlashi shart:
  *  · `missing` — backend aniq aytdi (404/410; yaroqsiz id — 400): sahifa
  *    HAQIQIY 404 qaytaradi. 200 + "topilmadi" matni Google'da "Soft 404".
- *  · `unavailable` — timeout, tarmoq, 5xx, 429: sahifa avvalgidek ochiladi
- *    va client qayta so'raydi (fail-open). Buni 404 qilish backend bir lahza
- *    yotganda MAVJUD sahifani Google indeksidan chiqarib yuborardi.
+ *  · `unavailable` — timeout, tarmoq, 5xx, 429: VAQTINCHALIK holat. Detal
+ *    sahifasi `assertAvailable` bilan 5xx qaytaradi (pastda). Buni 404 yoki
+ *    `noindex` qilish backend bir lahza band bo'lganda MAVJUD sahifani Google
+ *    indeksidan chiqarib yuborardi.
  */
 export type EntityResult<T> =
   | { status: 'ok'; data: T }
@@ -40,6 +41,9 @@ export type EntityResult<T> =
   | { status: 'unavailable' };
 
 const MISSING_STATUSES = new Set([400, 404, 410]);
+/** Bir lahzalik bandlik — bir marta, qisqa pauzadan keyin qayta so'raladi. */
+const RETRY_STATUSES = new Set([429, 502, 503, 504]);
+const RETRY_DELAY_MS = 300;
 
 export async function fetchEntity<T>(
   path: string,
@@ -47,11 +51,17 @@ export async function fetchEntity<T>(
 ): Promise<EntityResult<T>> {
   try {
     const locale = await getLocale();
-    const res = await fetch(`${API_URL}${path}`, {
-      next: { revalidate },
-      headers: { 'Accept-Language': locale },
-      signal: AbortSignal.timeout(3000),
-    });
+    const request = () =>
+      fetch(`${API_URL}${path}`, {
+        next: { revalidate },
+        headers: { 'Accept-Language': locale },
+        signal: AbortSignal.timeout(3000),
+      });
+    let res = await request();
+    if (RETRY_STATUSES.has(res.status)) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      res = await request();
+    }
     if (MISSING_STATUSES.has(res.status)) return { status: 'missing' };
     if (!res.ok) return { status: 'unavailable' };
     const json = (await res.json()) as { data?: T };
@@ -59,4 +69,29 @@ export async function fetchEntity<T>(
   } catch {
     return { status: 'unavailable' };
   }
+}
+
+/**
+ * Backend SSR paytida javob bermadi. Detal sahifasi buni TASHLAYDI → javob
+ * HTTP 5xx: Google uni "vaqtinchalik xato" deb biladi, keyinroq qayta keladi va
+ * sahifani indeksdan CHIQARMAYDI. Mehmon esa sahifani baribir ko'radi —
+ * segmentning `error.tsx` i detal client'ini chizadi va u ma'lumotni o'zi
+ * so'raydi (avvalgi fail-open).
+ *
+ * Tarix (18-dekabr, 2026, prod'da o'lchandi): bu holat 200 + "topilmadi" +
+ * `noindex` berardi — 85 ta parallel startap sahifasidan 18 tasi shunday
+ * chiqqan (backend SSR'ning umumiy IP'sini 429 bilan cheklagan edi).
+ */
+export class BackendUnavailableError extends Error {
+  constructor(path: string) {
+    super(`Backend vaqtincha javob bermadi: ${path}`);
+    this.name = 'BackendUnavailableError';
+  }
+}
+
+export function assertAvailable<T>(
+  result: EntityResult<T>,
+  path: string,
+): asserts result is Exclude<EntityResult<T>, { status: 'unavailable' }> {
+  if (result.status === 'unavailable') throw new BackendUnavailableError(path);
 }

@@ -1,4 +1,3 @@
-import { Scope } from '@/i18n/scope';
 import { StartupDetailClient } from './startup-detail-client';
 
 /**
@@ -12,9 +11,6 @@ import { StartupDetailClient } from './startup-detail-client';
  * startap, bo'lmasa — avvalgi "topilmadi" holati.
  */
 export default function StartupNotFound() {
-  return (
-    <Scope name="startupDetail">
-      <StartupDetailClient initialStartup={null} />
-    </Scope>
-  );
+  // Lug'at `./layout.tsx` dagi Scope'dan
+  return <StartupDetailClient initialStartup={null} />;
 }

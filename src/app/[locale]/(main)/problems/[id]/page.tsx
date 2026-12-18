@@ -4,11 +4,10 @@ import { cache } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Problem } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchEntity } from '@/lib/server-api';
+import { assertAvailable, fetchEntity } from '@/lib/server-api';
 import { breadcrumbJsonLd, pageMetadata, problemJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ProblemDetailClient } from './problem-detail-client';
-import { Scope } from '@/i18n/scope';
 
 type Params = { locale: AppLocale; id: string };
 
@@ -31,18 +30,28 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const path = `/problems/${id}`;
   const result = await loadProblem(id);
-  const problem = result.status === 'ok' ? result.data : null;
 
-  if (!problem) {
-    const t = await getTranslations({ locale, namespace: 'meta.problems.detail' });
+  if (result.status !== 'ok') {
+    const t = await getTranslations({ locale, namespace: 'meta.problems' });
+    // Backend band — sahifa 5xx qaytaradi (`assertAvailable`). Bu yerda `noindex`
+    // va "topilmadi" BERILMAYDI: ular mavjud muammoni indeksdan chiqarardi.
+    if (result.status === 'unavailable') {
+      return pageMetadata({
+        locale,
+        path,
+        title: t('list.title'),
+        description: t('list.description'),
+      });
+    }
     return pageMetadata({
       locale,
       path,
-      title: t('notFoundTitle'),
-      description: t('notFoundDescription'),
+      title: t('detail.notFoundTitle'),
+      description: t('detail.notFoundDescription'),
       noindex: true,
     });
   }
+  const problem = result.data;
 
   return pageMetadata({
     locale,
@@ -65,15 +74,18 @@ export default async function ProblemDetailPage({
 }) {
   setRequestLocale(locale);
   const result = await loadProblem(id);
+  // Backend band → 5xx (`./error.tsx` mehmonga sahifani client'da baribir chizadi)
+  assertAvailable(result, `/problems/${id}`);
   // Backend aniq "yo'q" dedi → HTTP 404 (`./not-found.tsx` — yopiq muammoni
   // egasi baribir ko'radi, sababi o'sha faylda)
   if (result.status === 'missing') notFound();
-  const initialProblem = result.status === 'ok' ? result.data : null;
+  const initialProblem = result.data;
   // Strukturali ma'lumot — faqat SSR'da kontent kelgan bo'lsa (bo'sh/yolg'on
   // markup Google'da "spammy" deb baholanadi)
   const t = await getTranslations({ locale, namespace: 'nav.links' });
+  // Bo'lim lug'ati (`problemDetail`) `./layout.tsx` dagi Scope'dan keladi
   return (
-    <Scope name="problemDetail">
+    <>
       {initialProblem && (
         <JsonLd
           data={[
@@ -102,6 +114,6 @@ export default async function ProblemDetailPage({
         />
       )}
       <ProblemDetailClient initialProblem={initialProblem} />
-    </Scope>
+    </>
   );
 }

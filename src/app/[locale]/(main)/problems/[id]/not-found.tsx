@@ -1,4 +1,3 @@
-import { Scope } from '@/i18n/scope';
 import { ProblemDetailClient } from './problem-detail-client';
 
 /**
@@ -11,9 +10,6 @@ import { ProblemDetailClient } from './problem-detail-client';
  * muammo, bo'lmasa — avvalgi "topilmadi" holati.
  */
 export default function ProblemNotFound() {
-  return (
-    <Scope name="problemDetail">
-      <ProblemDetailClient initialProblem={null} />
-    </Scope>
-  );
+  // Lug'at `./layout.tsx` dagi Scope'dan
+  return <ProblemDetailClient initialProblem={null} />;
 }

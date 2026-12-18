@@ -5,11 +5,10 @@ import { preload } from 'react-dom';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Startup } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchEntity } from '@/lib/server-api';
+import { assertAvailable, fetchEntity } from '@/lib/server-api';
 import { breadcrumbJsonLd, pageMetadata, startupJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { StartupDetailClient } from './startup-detail-client';
-import { Scope } from '@/i18n/scope';
 
 /** SSR: startap kartasi (cover LCP) HTML bilan keladi — client flaglarni yangilaydi. */
 export const revalidate = 30;
@@ -41,9 +40,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     getTranslations({ locale, namespace: 'meta.startups' }),
     loadStartup(id),
   ]);
-  const startup = result.status === 'ok' ? result.data : null;
-
-  if (!startup) {
+  if (result.status === 'missing') {
     return pageMetadata({
       locale,
       path: `/startups/${id}`,
@@ -52,6 +49,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       noindex: true,
     });
   }
+  // Backend band — sahifa 5xx qaytaradi (`assertAvailable`). Bu yerda `noindex`
+  // va "topilmadi" BERILMAYDI: ular mavjud startapni indeksdan chiqarardi.
+  if (result.status === 'unavailable') {
+    return pageMetadata({
+      locale,
+      path: `/startups/${id}`,
+      title: t('list.title'),
+      description: t('list.description'),
+    });
+  }
+  const startup = result.data;
 
   // Tavsif: shior + to'liq matn (pageMetadata ~160 belgida so'z chegarasidan kesadi)
   const lead = startup.tagline?.trim().replace(/[.\s]+$/, '');
@@ -71,43 +79,44 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function StartupDetailPage({ params }: { params: Params }) {
   setRequestLocale(params.locale);
   const result = await loadStartup(params.id);
+  // Backend band → 5xx (`./error.tsx` mehmonga sahifani client'da baribir chizadi)
+  assertAvailable(result, `/startups/${params.id}`);
   // Backend aniq "yo'q" dedi → HTTP 404 (`./not-found.tsx` — yopiq startap
   // egasi uni baribir ko'radi, sababi o'sha faylda)
   if (result.status === 'missing') notFound();
-  const initialStartup = result.status === 'ok' ? result.data : null;
+  const initialStartup = result.data;
   // LCP — cover: head'dan preload (brauzer uni CSS bilan parallel, yuqori
   // ustuvorlikda oladi; HTML ichidan kech topilmaydi)
-  if (initialStartup?.coverUrl) {
+  if (initialStartup.coverUrl) {
     preload(initialStartup.coverUrl, { as: 'image', fetchPriority: 'high' });
   }
   const t = await getTranslations({ locale: params.locale, namespace: 'nav.links' });
+  // Bo'lim lug'ati (`startupDetail`) `./layout.tsx` dagi Scope'dan keladi
   return (
-    <Scope name="startupDetail">
-      {initialStartup && (
-        <JsonLd
-          data={[
-            startupJsonLd(params.locale, {
-              title: initialStartup.title,
-              slug: initialStartup.slug,
-              tagline: initialStartup.tagline,
-              description: initialStartup.description,
-              coverUrl: initialStartup.coverUrl,
-              logoUrl: initialStartup.logoUrl,
-              category: initialStartup.category,
-              createdAt: initialStartup.createdAt,
-              updatedAt: initialStartup.updatedAt,
-              ratingAvg: initialStartup.ratingAvg,
-              ratingCount: initialStartup.ratingCount,
-              platforms: initialStartup.platforms,
-            }),
-            breadcrumbJsonLd(params.locale, [
-              { name: t('startups'), path: '/startups' },
-              { name: initialStartup.title, path: `/startups/${initialStartup.slug}` },
-            ]),
-          ]}
-        />
-      )}
+    <>
+      <JsonLd
+        data={[
+          startupJsonLd(params.locale, {
+            title: initialStartup.title,
+            slug: initialStartup.slug,
+            tagline: initialStartup.tagline,
+            description: initialStartup.description,
+            coverUrl: initialStartup.coverUrl,
+            logoUrl: initialStartup.logoUrl,
+            category: initialStartup.category,
+            createdAt: initialStartup.createdAt,
+            updatedAt: initialStartup.updatedAt,
+            ratingAvg: initialStartup.ratingAvg,
+            ratingCount: initialStartup.ratingCount,
+            platforms: initialStartup.platforms,
+          }),
+          breadcrumbJsonLd(params.locale, [
+            { name: t('startups'), path: '/startups' },
+            { name: initialStartup.title, path: `/startups/${initialStartup.slug}` },
+          ]),
+        ]}
+      />
       <StartupDetailClient initialStartup={initialStartup} />
-    </Scope>
+    </>
   );
 }

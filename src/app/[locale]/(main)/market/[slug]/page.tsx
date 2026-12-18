@@ -5,10 +5,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import type { AppLocale } from '@/i18n/routing';
 import type { MarketClusterDetail } from '@/types';
-import { fetchEntity } from '@/lib/server-api';
+import { assertAvailable, fetchEntity } from '@/lib/server-api';
 import { pageMetadata } from '@/lib/seo';
 import { ClusterClient } from './cluster-client';
-import { Scope } from '@/i18n/scope';
 
 export const revalidate = 600;
 
@@ -31,8 +30,17 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'meta.market' });
   const path = `/market/${slug}`;
   const result = await loadCluster(slug);
-  const cluster = result.status === 'ok' ? result.data : null;
-  if (!cluster) {
+  // Backend band — sahifa 5xx qaytaradi (`assertAvailable`). Bu yerda `noindex`
+  // va "topilmadi" BERILMAYDI: ular mavjud klasterni indeksdan chiqarardi.
+  if (result.status === 'unavailable') {
+    return pageMetadata({
+      locale,
+      path,
+      title: t('list.title'),
+      description: t('list.description'),
+    });
+  }
+  if (result.status === 'missing') {
     return pageMetadata({
       locale,
       path,
@@ -41,6 +49,7 @@ export async function generateMetadata({
       noindex: true,
     });
   }
+  const cluster = result.data;
   return pageMetadata({
     locale,
     path,
@@ -57,16 +66,11 @@ export default async function ClusterPage({
 }) {
   setRequestLocale(locale);
   const result = await loadCluster(slug);
-  /*
-   * Faqat backend aniq "yo'q" desa — haqiqiy 404 (klaster ommaviy, tokenga
-   * bog'liq ko'rinish yo'q). Backend javob bermasa (`unavailable`) sahifa
-   * avvalgidek ochiladi va client o'zi qayta so'raydi (fail-open).
-   */
+  // Backend band → 5xx (`./error.tsx` mehmonga sahifani client'da baribir chizadi)
+  assertAvailable(result, `/market/${slug}`);
+  // Backend aniq "yo'q" dedi → haqiqiy 404 (klaster ommaviy, tokenga bog'liq
+  // ko'rinish yo'q)
   if (result.status === 'missing') notFound();
-  const initial = result.status === 'ok' ? result.data : null;
-  return (
-    <Scope name="market">
-      <ClusterClient slug={slug} initial={initial} />
-    </Scope>
-  );
+  // Bo'lim lug'ati (`market`) `./layout.tsx` dagi Scope'dan keladi
+  return <ClusterClient slug={slug} initial={result.data} />;
 }

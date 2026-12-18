@@ -5,11 +5,10 @@ import { preload } from 'react-dom';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { PublicProfile } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchEntity } from '@/lib/server-api';
+import { assertAvailable, fetchEntity } from '@/lib/server-api';
 import { pageMetadata, profileJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ProfileClient } from './profile-client';
-import { Scope } from '@/i18n/scope';
 
 /** SSR: ochiq profil HTML bilan keladi (LCP/CLS) — follow holatini client yangilaydi. */
 export const revalidate = 30;
@@ -36,10 +35,15 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'meta.user' });
   const result = await loadProfile(handle);
-  const profile = result.status === 'ok' ? result.data : null;
   const path = `/u/${handle}`;
 
-  if (!profile) {
+  // Backend band — sahifa 5xx qaytaradi (`assertAvailable`). Bu yerda `noindex`
+  // va "topilmadi" BERILMAYDI: ular mavjud profilni indeksdan chiqarardi.
+  if (result.status === 'unavailable') {
+    const td = await getTranslations({ locale, namespace: 'meta.discover' });
+    return pageMetadata({ locale, path, title: td('title'), description: td('description') });
+  }
+  if (result.status === 'missing') {
     return pageMetadata({
       locale,
       path,
@@ -48,6 +52,7 @@ export async function generateMetadata({
       noindex: true,
     });
   }
+  const profile = result.data;
 
   const title = profile.username
     ? `${profile.fullName} (@${profile.username})`
@@ -77,16 +82,19 @@ export default async function PublicProfilePage({
 }) {
   setRequestLocale(locale);
   const result = await loadProfile(handle);
+  // Backend band → 5xx (`./error.tsx` mehmonga sahifani client'da baribir chizadi)
+  assertAvailable(result, `/u/${handle}`);
   // Profil faqat faol foydalanuvchida bor (backend tokendan qat'i nazar 404
   // beradi) — haqiqiy 404, "Soft 404" emas
   if (result.status === 'missing') notFound();
-  const initialProfile = result.status === 'ok' ? result.data : null;
-  if (initialProfile?.coverUrl) {
+  const initialProfile = result.data;
+  if (initialProfile.coverUrl) {
     preload(initialProfile.coverUrl, { as: 'image', fetchPriority: 'high' });
   }
+  // Bo'lim lug'ati (`publicProfile`) `./layout.tsx` dagi Scope'dan keladi
   return (
-    <Scope name="publicProfile">
-      {initialProfile?.username && (
+    <>
+      {initialProfile.username && (
         <JsonLd
           data={profileJsonLd(locale, {
             username: initialProfile.username,
@@ -100,6 +108,6 @@ export default async function PublicProfilePage({
         />
       )}
       <ProfileClient initialProfile={initialProfile} />
-    </Scope>
+    </>
   );
 }
