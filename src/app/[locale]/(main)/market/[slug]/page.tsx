@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import type { AppLocale } from '@/i18n/routing';
 import type { MarketClusterDetail } from '@/types';
-import { fetchInitial } from '@/lib/server-api';
+import { fetchEntity } from '@/lib/server-api';
 import { pageMetadata } from '@/lib/seo';
 import { ClusterClient } from './cluster-client';
 import { Scope } from '@/i18n/scope';
@@ -11,6 +13,11 @@ import { Scope } from '@/i18n/scope';
 export const revalidate = 600;
 
 type Params = { locale: AppLocale; slug: string };
+
+/** Metadata va sahifa — bitta so'rov (React `cache`, so'rov doirasida). */
+const loadCluster = cache((slug: string) =>
+  fetchEntity<MarketClusterDetail>(`/market/clusters/${encodeURIComponent(slug)}`, 600),
+);
 
 export async function generateMetadata({
   params: { locale, slug },
@@ -23,10 +30,8 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'meta.market' });
   const path = `/market/${slug}`;
-  const cluster = await fetchInitial<MarketClusterDetail>(
-    `/market/clusters/${slug}`,
-    600,
-  );
+  const result = await loadCluster(slug);
+  const cluster = result.status === 'ok' ? result.data : null;
   if (!cluster) {
     return pageMetadata({
       locale,
@@ -51,16 +56,14 @@ export default async function ClusterPage({
   params: Params;
 }) {
   setRequestLocale(locale);
-  const initial = await fetchInitial<MarketClusterDetail>(
-    `/market/clusters/${slug}`,
-    600,
-  );
+  const result = await loadCluster(slug);
   /*
-   * `null` ikki holatda keladi: slug mavjud emas YOKI backend javob
-   * bermadi. Ikkalasini SSR'da ajratib bo'lmaydi, shuning uchun bu yerda
-   * `notFound()` chaqirilmaydi — client o'zi qayta so'raydi va faqat
-   * haqiqatan topilmasa "topilmadi" holatini ko'rsatadi (fail-open).
+   * Faqat backend aniq "yo'q" desa — haqiqiy 404 (klaster ommaviy, tokenga
+   * bog'liq ko'rinish yo'q). Backend javob bermasa (`unavailable`) sahifa
+   * avvalgidek ochiladi va client o'zi qayta so'raydi (fail-open).
    */
+  if (result.status === 'missing') notFound();
+  const initial = result.status === 'ok' ? result.data : null;
   return (
     <Scope name="market">
       <ClusterClient slug={slug} initial={initial} />

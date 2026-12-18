@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { preload } from 'react-dom';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Startup } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchInitial } from '@/lib/server-api';
+import { fetchEntity } from '@/lib/server-api';
 import { breadcrumbJsonLd, pageMetadata, startupJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { StartupDetailClient } from './startup-detail-client';
@@ -21,7 +22,7 @@ type Params = { locale: AppLocale; id: string };
  * — shuning uchun so'rov doirasida React `cache` bilan eslab qolinadi.
  */
 const loadStartup = cache((id: string) =>
-  fetchInitial<Startup>(`/startups/${encodeURIComponent(id)}`),
+  fetchEntity<Startup>(`/startups/${encodeURIComponent(id)}`),
 );
 
 /** Ulashish rasmi faqat absolyut URL bo'lsa (muqova, bo'lmasa logo) — aks holda standart OG. */
@@ -34,12 +35,13 @@ function shareImage(startup: Startup): string | null {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, id } = params;
-  // `fetchInitial` tilni `getLocale()` dan oladi — statik render uchun oldindan beriladi
+  // `fetchEntity` tilni `getLocale()` dan oladi — statik render uchun oldindan beriladi
   setRequestLocale(locale);
-  const [t, startup] = await Promise.all([
+  const [t, result] = await Promise.all([
     getTranslations({ locale, namespace: 'meta.startups' }),
     loadStartup(id),
   ]);
+  const startup = result.status === 'ok' ? result.data : null;
 
   if (!startup) {
     return pageMetadata({
@@ -68,7 +70,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function StartupDetailPage({ params }: { params: Params }) {
   setRequestLocale(params.locale);
-  const initialStartup = await loadStartup(params.id);
+  const result = await loadStartup(params.id);
+  // Backend aniq "yo'q" dedi → HTTP 404 (`./not-found.tsx` — yopiq startap
+  // egasi uni baribir ko'radi, sababi o'sha faylda)
+  if (result.status === 'missing') notFound();
+  const initialStartup = result.status === 'ok' ? result.data : null;
   // LCP — cover: head'dan preload (brauzer uni CSS bilan parallel, yuqori
   // ustuvorlikda oladi; HTML ichidan kech topilmaydi)
   if (initialStartup?.coverUrl) {

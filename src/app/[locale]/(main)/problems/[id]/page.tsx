@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Problem } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchInitial } from '@/lib/server-api';
+import { fetchEntity } from '@/lib/server-api';
 import { breadcrumbJsonLd, pageMetadata, problemJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ProblemDetailClient } from './problem-detail-client';
@@ -10,21 +12,26 @@ import { Scope } from '@/i18n/scope';
 
 type Params = { locale: AppLocale; id: string };
 
-/** Sahifa bilan AYNI so'rov — Next uni bitta fetch'ga birlashtiradi (dedupe). */
-function loadProblem(id: string) {
-  return fetchInitial<Problem>(`/problems/${encodeURIComponent(id)}`);
-}
+/**
+ * Metadata va sahifa AYNI so'rovni chaqiradi. So'rov o'z `signal`i (timeout)
+ * bilan ketgani uchun Next fetch'ni birlashtirmaydi — so'rov doirasida React
+ * `cache` bilan eslab qolinadi.
+ */
+const loadProblem = cache((id: string) =>
+  fetchEntity<Problem>(`/problems/${encodeURIComponent(id)}`),
+);
 
 export async function generateMetadata({
   params: { locale, id },
 }: {
   params: Params;
 }): Promise<Metadata> {
-  // `fetchInitial` tilni `getLocale()` dan oladi — statik render saqlanishi
+  // `fetchEntity` tilni `getLocale()` dan oladi — statik render saqlanishi
   // uchun (sarlavhalarga murojaat bo'lmasin) til shu yerda ham o'rnatiladi.
   setRequestLocale(locale);
   const path = `/problems/${id}`;
-  const problem = await loadProblem(id);
+  const result = await loadProblem(id);
+  const problem = result.status === 'ok' ? result.data : null;
 
   if (!problem) {
     const t = await getTranslations({ locale, namespace: 'meta.problems.detail' });
@@ -57,7 +64,11 @@ export default async function ProblemDetailPage({
   params: Params;
 }) {
   setRequestLocale(locale);
-  const initialProblem = await loadProblem(id);
+  const result = await loadProblem(id);
+  // Backend aniq "yo'q" dedi → HTTP 404 (`./not-found.tsx` — yopiq muammoni
+  // egasi baribir ko'radi, sababi o'sha faylda)
+  if (result.status === 'missing') notFound();
+  const initialProblem = result.status === 'ok' ? result.data : null;
   // Strukturali ma'lumot — faqat SSR'da kontent kelgan bo'lsa (bo'sh/yolg'on
   // markup Google'da "spammy" deb baholanadi)
   const t = await getTranslations({ locale, namespace: 'nav.links' });

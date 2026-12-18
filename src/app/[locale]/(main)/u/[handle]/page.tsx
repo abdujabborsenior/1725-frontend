@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { preload } from 'react-dom';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { PublicProfile } from '@/types';
 import type { AppLocale } from '@/i18n/routing';
-import { fetchInitial } from '@/lib/server-api';
+import { fetchEntity } from '@/lib/server-api';
 import { pageMetadata, profileJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/json-ld';
 import { ProfileClient } from './profile-client';
@@ -14,10 +16,14 @@ export const revalidate = 30;
 
 type Params = { locale: AppLocale; handle: string };
 
-/** Sahifa va metadata BIR XIL so'rovni chaqiradi — Next uni bitta fetch'ga birlashtiradi. */
-function loadProfile(handle: string) {
-  return fetchInitial<PublicProfile>(`/users/profile/${encodeURIComponent(handle)}`);
-}
+/**
+ * Sahifa va metadata BIR XIL so'rovni chaqiradi. So'rov o'z `signal`i
+ * (timeout) bilan ketgani uchun Next fetch'ni birlashtirmaydi — so'rov
+ * doirasida React `cache` bilan eslab qolinadi.
+ */
+const loadProfile = cache((handle: string) =>
+  fetchEntity<PublicProfile>(`/users/profile/${encodeURIComponent(handle)}`),
+);
 
 export async function generateMetadata({
   params: { locale, handle },
@@ -29,7 +35,8 @@ export async function generateMetadata({
   // holda u `headers()` ga tushib, ISR sahifani dinamikka aylantirardi).
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'meta.user' });
-  const profile = await loadProfile(handle);
+  const result = await loadProfile(handle);
+  const profile = result.status === 'ok' ? result.data : null;
   const path = `/u/${handle}`;
 
   if (!profile) {
@@ -69,7 +76,11 @@ export default async function PublicProfilePage({
   params: Params;
 }) {
   setRequestLocale(locale);
-  const initialProfile = await loadProfile(handle);
+  const result = await loadProfile(handle);
+  // Profil faqat faol foydalanuvchida bor (backend tokendan qat'i nazar 404
+  // beradi) — haqiqiy 404, "Soft 404" emas
+  if (result.status === 'missing') notFound();
+  const initialProfile = result.status === 'ok' ? result.data : null;
   if (initialProfile?.coverUrl) {
     preload(initialProfile.coverUrl, { as: 'image', fetchPriority: 'high' });
   }
