@@ -73,6 +73,31 @@ const nextConfig = {
       beforeFiles: [{ source: '/sitemap.xml', destination: '/sitemap-index.xml' }],
     };
   },
+  /**
+   * Ro'yxatdan o'tish turi (maktab / universitet) vaqtincha o'chiq — hamma
+   * `/register` ga (joriy tilda) yo'naltiriladi. Ilgari bu sahifa ichidagi
+   * `redirect()` bilan qilingan edi: statik prerender qilingan sahifa 307 ni
+   * `Location` sarlavhasiz qaytarardi (yo'naltirish faqat brauzer JS'ida
+   * ishlardi, Google uchun "Redirect error"). Config redirect sahifa
+   * chizilishidan OLDIN ishlaydi va har doim `Location` beradi.
+   * ⚠️ Tur tanlash qaytarilsa — sahifalar bilan birga shu blokni ham olib
+   * tashlang, aks holda redirect ularni yopib turadi.
+   * Tillar ro'yxati — `src/i18n/routing.ts` (uz prefikssiz).
+   */
+  async redirects() {
+    return [
+      {
+        source: '/register/:type(school|university)',
+        destination: '/register',
+        permanent: false,
+      },
+      {
+        source: '/:locale(ru|en|ar|zh)/register/:type(school|university)',
+        destination: '/:locale/register',
+        permanent: false,
+      },
+    ];
+  },
   // iOS ikonka to'plami — barrel importni to'g'ridan-to'g'ri faylga aylantiradi
   // (`import { Bell } from '@/components/icons'` → `.../icons/bell`), shunda
   // bundle'ga faqat ishlatilgan ikonkalar tushadi.
