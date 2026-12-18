@@ -2,7 +2,6 @@
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   useInfiniteQuery,
@@ -45,7 +44,6 @@ export function AiWorkspace() {
   const t = useTranslations('ai');
   const tc = useTranslations('common');
   const locale = useLocale() as AppLocale;
-  const params = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { token, hasHydrated } = useAuthStore();
@@ -227,10 +225,16 @@ export function AiWorkspace() {
     [queryClient, setThread, t],
   );
 
-  /* Bosh sahifadan (yoki register'dan keyin) kelgan savol / suhbat havolasi */
+  /*
+   * Bosh sahifadan (yoki register'dan keyin) kelgan savol / suhbat havolasi.
+   * URL `useSearchParams` bilan EMAS, shu bir martalik effektda o'qiladi:
+   * hook butun Studio'ni client render'ga o'tkazib, server HTML'ini bo'sh
+   * qoldirardi (qidiruv botlari `/ai` ni matnsiz ko'rardi).
+   */
   useEffect(() => {
     if (!hasHydrated || seeded.current) return;
     seeded.current = true;
+    const params = new URLSearchParams(window.location.search);
     const q = params.get('q')?.trim();
     if (q && q.length >= 8) {
       if (token) void ask(q, 'text');
@@ -239,7 +243,7 @@ export function AiWorkspace() {
     }
     const c = params.get('c');
     if (c && token) void openConversation(c);
-  }, [params, hasHydrated, token, ask, requireAuth, openConversation]);
+  }, [hasHydrated, token, ask, requireAuth, openConversation]);
 
   /* Mehmon ro'yxatdan o'tib qaytdi — saqlangan qoralamani tiklaymiz */
   useEffect(() => {

@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -27,7 +26,9 @@ export async function generateMetadata({
 
 /**
  * Yechim AI sahifasi — butun ekran Studio'ga beriladi.
- * `useSearchParams` ishlatilgani uchun Suspense chegarasi majburiy (Next 14).
+ * ⚠️ Studio serverda TO'LIQ chiziladi (sarlavha, tanishtiruv, tez savollar):
+ * ilgari `useSearchParams` + `Suspense fallback={null}` tufayli HTML bo'sh
+ * kelardi. URL parametrlari endi Studio ichidagi effektda o'qiladi.
  */
 export default function AiPage({
   params: { locale },
@@ -35,9 +36,5 @@ export default function AiPage({
   params: { locale: AppLocale };
 }) {
   setRequestLocale(locale);
-  return (
-    <Suspense fallback={null}>
-      <AiWorkspace />
-    </Suspense>
-  );
+  return <AiWorkspace />;
 }
