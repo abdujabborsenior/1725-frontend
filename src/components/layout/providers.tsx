@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
-import { queryClient } from '@/lib/query-client';
+import { getQueryClient } from '@/lib/query-client';
 import { useAuthStore } from '@/store/auth.store';
 import { usersApi } from '@/lib/api';
 
@@ -23,6 +23,9 @@ function AuthHydrator() {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  // Serverda har so'rovga alohida kesh (umumiy kesh eski HTML va hidratsiya
+  // xatosini berardi — `lib/query-client.ts`), brauzerda yagona.
+  const queryClient = getQueryClient();
   return (
     <QueryClientProvider client={queryClient}>
       <AuthHydrator />
