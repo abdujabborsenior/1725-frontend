@@ -222,6 +222,32 @@ jobs:
             mkdir -p "$REL"
             tar -xzf incoming/front-build.tar.gz -C "$REL"
             rm -f incoming/front-build.tar.gz
+            # Oldingi 2 release'ning JS/CSS fayllari yangisiga QO'SHILADI (bor
+            # fayl ustiga yozilmaydi — nomlar kontent-xeshli, to'qnashuv yo'q).
+            # Sabab (19-dekabr, 2026, Search Console): Google sahifani kraul
+            # qilgandan KEYIN render qiladi, ochiq tab ham deploy'dan keyin eski
+            # HTML bilan ishlaydi — ikkalasi eski build fayllarini so'raydi.
+            # Ular 404 bo'lsa Next butun sahifani "Application error" bilan
+            # almashtiradi. 14 kundan eski meros fayllar o'chiriladi.
+            # ⚠️ Xavfsizlik: hammasi FAQAT shu loyihaning yangi release papkasi
+            # ichida (`$DEPLOY_PATH/releases/<raqam>/.next/static`). Yo'l kutilgan
+            # shaklda bo'lmasa yoki papka yo'q bo'lsa — hech narsa nusxalanmaydi
+            # va o'chirilmaydi (serverda boshqa loyihalar ham bor).
+            case "$REL" in
+              releases/[0-9]*)
+                if [ -d "$REL/.next/static" ]; then
+                  OLDS="$(ls -1dt releases/[0-9]* 2>/dev/null | grep -vx "$REL" | head -n 2 || true)"
+                  for OLD in $OLDS; do
+                    if [ -d "$OLD/.next/static" ]; then
+                      # `--update=none` — coreutils ≥ 9.3; eskisida `-n` (ma'nosi bir xil)
+                      cp -r --update=none --preserve=timestamps "$OLD/.next/static/." "$REL/.next/static/" 2>/dev/null \
+                        || cp -rn --preserve=timestamps "$OLD/.next/static/." "$REL/.next/static/" || true
+                    fi
+                  done
+                  find "$REL/.next/static" -type f -mtime +14 -delete || true
+                fi
+                ;;
+            esac
             # Orqaga qaytarish uchun joriy (eski) release eslab qolinadi.
             PREV="$(readlink -f current || true)"
             ln -sfn "$PWD/$REL" current
