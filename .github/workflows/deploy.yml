@@ -60,10 +60,14 @@ jobs:
           # Yoqish: Settings → Variables → NEXT_PUBLIC_BILLING_ENABLED=true
           # (backendда ham BILLING_ENABLED=true bo'lishi shart).
           NEXT_PUBLIC_BILLING_ENABLED: ${{ vars.NEXT_PUBLIC_BILLING_ENABLED }}
-          # Qidiruv tizimi egalik tasdig'i (<meta>) — ixtiyoriy, bo'sh => teg yo'q.
-          # Settings → Variables → NEXT_PUBLIC_YANDEX_VERIFICATION=<Yandex kodi>
+          # Qidiruv tizimi egalik tasdig'i (<meta>) — bo'sh => teg yo'q.
+          # Google DNS (CNAME) orqali tasdiqlangan — o'zgaruvchi ixtiyoriy.
+          # Yandex kodi SIR EMAS (har sahifa HTML'ida ochiq turadi), shuning
+          # uchun shu yerda zaxira qiymat sifatida; repo Variable qo'yilsa u
+          # ustun. ⚠️ Olib tashlansa Yandex Webmaster'dagi egalik tasdig'i
+          # keyingi tekshiruvda yo'qoladi.
           NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
-          NEXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION }}
+          NEXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NEXT_PUBLIC_YANDEX_VERIFICATION || '7486d1ad488a4e0a' }}
         run: npm run build
 
       # Standalone artefakt: server.js + minimal node_modules + static + public.
