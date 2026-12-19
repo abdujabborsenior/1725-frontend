@@ -41,7 +41,7 @@ export function StartupDetailClient({ initialStartup }: { initialStartup: Startu
   const [copied, setCopied] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const { data: startup, isLoading, isError } = useQuery({
+  const { data: startup, isLoading } = useQuery({
     queryKey: ['startup', slug],
     queryFn: () => startupsApi.findOne(slug),
     enabled: !!slug,
@@ -87,7 +87,10 @@ export function StartupDetailClient({ initialStartup }: { initialStartup: Startu
     );
   }
 
-  if (isError || !startup) {
+  // Faqat ma'lumot UMUMAN yo'q bo'lsa. Server bergan kontent bor-u, fondagi
+  // yangilash yiqilsa (tarmoq, CORS, Google render'ida API so'rovi kelmasa)
+  // sahifa "topilmadi" bo'lib QOLMAYDI — aks holda Google shu matnni indekslardi.
+  if (!startup) {
     return (
       <div className="mx-auto max-w-4xl">
         <EmptyState

@@ -42,7 +42,7 @@ export function ProfileClient({ initialProfile }: { initialProfile: PublicProfil
   const [listMode, setListMode] = useState<'followers' | 'following' | null>(null);
   const [messaging, setMessaging] = useState(false);
 
-  const { data: profile, isLoading, isError } = useQuery({
+  const { data: profile, isLoading } = useQuery({
     queryKey: ['profile', handle],
     queryFn: () => usersApi.profile(handle),
     // SSR'dan kelgan boshlang'ich kontent; follow holati background'da yangilanadi
@@ -96,7 +96,9 @@ export function ProfileClient({ initialProfile }: { initialProfile: PublicProfil
     );
   }
 
-  if (isError || !profile) {
+  // Faqat ma'lumot UMUMAN yo'q bo'lsa — fondagi yangilash yiqilsa server
+  // bergan profil qoladi (`startup-detail-client.tsx` bilan bir xil qoida).
+  if (!profile) {
     return (
       <div className="py-28 text-center">
         <UserX className="mx-auto mb-3 h-10 w-10 text-accent-300" />
